@@ -5,7 +5,7 @@ using Shouldly;
 
 namespace Dataflow.IntegrationTests.Tests;
 
-internal sealed class WaarnemingIntegrationTests(WaarnemingCache cache) : IntegrationTestBase
+internal sealed class WaarnemingIntegrationTests : IntegrationTestBase
 {
     [Test]
     public async Task GetWaarnemingReturnsSuccessAndSingleWaarneming()
@@ -68,7 +68,7 @@ internal sealed class WaarnemingIntegrationTests(WaarnemingCache cache) : Integr
                 2026, 1, 24, 13, 20, 0, TimeSpan.Zero)
         };
 
-        await cache.SetAsync(waarneming);
+        await WaarnemingCache.SetAsync(waarneming);
 
         // Act
         var response = await Client.GetAsync(new Uri($"/Waarneming/{id}", UriKind.Relative));
