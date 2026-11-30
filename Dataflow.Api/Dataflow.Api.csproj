@@ -2,6 +2,7 @@
 
     <PropertyGroup>
         <DockerDefaultTargetOS>Linux</DockerDefaultTargetOS>
+        <UserSecretsId>51f8754a-be95-4082-ab35-a7ca558b508e</UserSecretsId>
     </PropertyGroup>
 
     <ItemGroup>

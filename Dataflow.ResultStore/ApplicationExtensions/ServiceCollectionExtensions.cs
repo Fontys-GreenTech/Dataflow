@@ -21,7 +21,7 @@ public static class ServiceCollectionExtensions
             }
         );
 
-        services.Configure<WaarnemingCacheOptions>(configuration.GetSection("ResultStore"));
+        services.Configure<WaarnemingCacheOptions>(configuration.GetSection(nameof(WaarnemingCacheOptions)));
         services.AddSingleton<WaarnemingCache>();
 
         return services;
