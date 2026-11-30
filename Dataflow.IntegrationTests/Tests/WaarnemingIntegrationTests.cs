@@ -20,7 +20,7 @@ internal sealed class WaarnemingIntegrationTests(WaarnemingCache cache) : Integr
 
             // Herkomst
             Bron = "GBIF",
-            BronId = 6150302819,
+            BronId = "6150302819",
             Bronhouder = "Stichting Observation International",
 
             // Taxonomie
@@ -47,7 +47,7 @@ internal sealed class WaarnemingIntegrationTests(WaarnemingCache cache) : Integr
             ObservatieDatum = new DateOnly(2026, 1, 24),
             Telonderwerp = "Individu",
             Aantal = 1,
-            SchaalTelmethode = "Onbekend",
+            Telmethode = "Onbekend",
             Protocol = "unknown",
             Waarnemingstype = "Human Observation",
 

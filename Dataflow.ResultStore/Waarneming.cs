@@ -19,7 +19,7 @@ public sealed record Waarneming
 
     [JsonPropertyName("Bron ID")]
     [Description("ID van de waarneming in de bron. Bijv. 6150302819.")]
-    public required long BronId { get; init; }
+    public required string BronId { get; init; }
 
     [JsonPropertyName("Bronhouder")]
     [Description("Herkomst van de data binnen de originele bron. Bijv. 'Stichting Observation International'.")]
@@ -95,7 +95,7 @@ public sealed record Waarneming
 
     // ── Waarneming zelf ─────────────────────────────────────────
 
-    [JsonPropertyName("ObservatieDatum")]
+    [JsonPropertyName("Observatie datum")]
     [Description("Datum van de waarneming (formaat d-M-yyyy in de bron). Bijv. 24-1-2026.")]
     public required DateOnly ObservatieDatum { get; init; }
 
@@ -107,9 +107,9 @@ public sealed record Waarneming
     [Description("Aantal geobserveerde exemplaren van de soort. Bijv. 1.")]
     public int? Aantal { get; init; }
 
-    [JsonPropertyName("Schaal (telmethode)")]
+    [JsonPropertyName("Telmethode")]
     [Description("Telmethode. Kan 'Onbekend' zijn.")]
-    public string? SchaalTelmethode { get; init; }
+    public string? Telmethode { get; init; }
 
     [JsonPropertyName("Protocol")]
     [Description("Manier waarop de telling is uitgevoerd. Kan 'unknown' zijn.")]
@@ -151,7 +151,7 @@ public sealed record Waarneming
     [Description("Methode waarmee het organisme op soortniveau is geïdentificeerd. Kan 'Onbekend' zijn.")]
     public string? Determinatiemethode { get; init; }
 
-    [JsonPropertyName("Zoek- of vangmethode")]
+    [JsonPropertyName("Zoek of vangmethode")]
     [Description("Methode toegepast om het dier te vinden. Kan 'Onbekend' zijn.")]
     public string? ZoekOfVangmethode { get; init; }
 
