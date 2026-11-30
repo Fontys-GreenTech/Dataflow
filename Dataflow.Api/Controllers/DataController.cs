@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dataflow.ResultStore;
@@ -37,6 +38,7 @@ public class DataController:ControllerBase
         }
 
         List<Waarneming> waarnemingen = new List<Waarneming>();//GetWaarnemingen(jobId);
+        
         byte[] resultaat = module.Export(waarnemingen);
 
         return File(resultaat, module.ContentType);
