@@ -20,8 +20,20 @@ public static class ServiceCollectionExtensions
         });
 
         services.AddDependencies(configuration);
+        services.AddDataflowMetrics(configuration);
         services.AddTestLogGenerator(configuration);
         services.AddTestTraceGenerator(configuration);
+        return services;
+    }
+
+    private static IServiceCollection AddDataflowMetrics(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<LlmPricingOptions>(configuration.GetSection(LlmPricingOptions.SectionName));
+        services.AddSingleton<DataflowMetrics>();
+
+        // Whole-machine CPU, memory, network and disk metrics.
+        services.AddHostedService<SystemMetrics>();
+
         return services;
     }
 
@@ -43,6 +55,7 @@ public static class ServiceCollectionExtensions
         {
             services.AddHostedService(provider => new TestTraceGenerator(
                 provider.GetRequiredService<ILogger<TestTraceGenerator>>(),
+                provider.GetRequiredService<DataflowMetrics>(),
                 interval));
         }
 
