@@ -21,27 +21,52 @@ public static class ServiceCollectionExtensions
 
         services.AddDependencies(configuration);
         services.AddTestLogGenerator(configuration);
+        services.AddTestTraceGenerator(configuration);
         return services;
     }
 
     private static IServiceCollection AddTestLogGenerator(this IServiceCollection services, IConfiguration configuration)
     {
-        var section = configuration.GetSection("Logging:TestLogGenerator");
+        if (TryGetGeneratorInterval(configuration.GetSection("Logging:TestLogGenerator"), out var interval))
+        {
+            services.AddHostedService(provider => new TestLogGenerator(
+                provider.GetRequiredService<ILogger<TestLogGenerator>>(),
+                interval));
+        }
+
+        return services;
+    }
+
+    private static IServiceCollection AddTestTraceGenerator(this IServiceCollection services, IConfiguration configuration)
+    {
+        if (TryGetGeneratorInterval(configuration.GetSection("Logging:TestTraceGenerator"), out var interval))
+        {
+            services.AddHostedService(provider => new TestTraceGenerator(
+                provider.GetRequiredService<ILogger<TestTraceGenerator>>(),
+                interval));
+        }
+
+        return services;
+    }
+
+    /// <summary>
+    /// Reads <c>Enabled</c> and <c>IntervalInSeconds</c> (default 5) from a test generator section.
+    /// </summary>
+    private static bool TryGetGeneratorInterval(IConfigurationSection section, out TimeSpan interval)
+    {
+        interval = default;
 
         if (!bool.TryParse(section["Enabled"], out var enabled) || !enabled)
         {
-            return services;
+            return false;
         }
 
         var intervalInSeconds = int.TryParse(section["IntervalInSeconds"], NumberStyles.Integer, CultureInfo.InvariantCulture, out var seconds) && seconds > 0
             ? seconds
             : 5;
 
-        services.AddHostedService(provider => new TestLogGenerator(
-            provider.GetRequiredService<ILogger<TestLogGenerator>>(),
-            TimeSpan.FromSeconds(intervalInSeconds)));
-
-        return services;
+        interval = TimeSpan.FromSeconds(intervalInSeconds);
+        return true;
     }
 
     private static IServiceCollection AddDependencies(this IServiceCollection services, IConfiguration configuration)
