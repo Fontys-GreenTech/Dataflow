@@ -1,15 +1,15 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using Dataflow.Api.ExportModules;
 using Dataflow.ResultStore;
 using Microsoft.AspNetCore.Mvc;
-using Dataflow.Api.ExportModules;
 
 namespace Dataflow.Api.Controllers;
 
 [ApiController]
 [Route("[controller]")]
-public class ExportController:ControllerBase
+public class ExportController : ControllerBase
 {
     private readonly IEnumerable<IExportModule> _modules;
 
@@ -19,10 +19,10 @@ public class ExportController:ControllerBase
     public IActionResult GetModules()
     {
         var result = _modules.Select(m => new
-            {
-                m.DisplayName,
-                m.InternalName
-            }
+        {
+            m.DisplayName,
+            m.InternalName
+        }
         );
         return Ok(result);
     }
@@ -32,7 +32,7 @@ public class ExportController:ControllerBase
     {
         IExportModule? module = _modules.FirstOrDefault(m => m.InternalName == type);
 
-        if (module == null)
+        if (module is null)
         {
             return NotFound($"Export module '{type}' not found.");
         }
