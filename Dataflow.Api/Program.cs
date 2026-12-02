@@ -10,4 +10,4 @@ app.UseDataflowApi();
 
 app.Run();
 
-internal abstract partial class Program;
+public abstract partial class Program;
