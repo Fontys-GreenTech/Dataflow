@@ -271,7 +271,11 @@ public sealed class InvoiceExportWorkflow(IChatClient chatClient, DataflowMetric
 }
 ```
 
-`TestTraceGenerator` (`Dataflow.Core/Diagnostics/TestTraceGenerator.cs`) uses every function as well, with fake data. Turn it on with `Logging:TestTraceGenerator:Enabled` to see all metrics in Seq without real LLM calls.
+`TestTraceGenerator` (`Dataflow.Monitoring.Generators/TestTraceGenerator.cs`) uses every function as well, with fake data. Start the API with `--generate-telemetry` (or the `http (generate telemetry)` launch profile) to see all metrics in Seq without real LLM calls:
+
+```bash
+dotnet run --project Dataflow.Api -- --generate-telemetry
+```
 
 ## Metric reference
 

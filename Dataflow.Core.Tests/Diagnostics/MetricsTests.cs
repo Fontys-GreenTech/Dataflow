@@ -117,7 +117,8 @@ public sealed class MetricsTests : IDisposable
 
     private DataflowMetrics CreateDataflowMetrics()
     {
-        var pricing = new LlmPricingOptions();
+        // Not the default (EUR), so the test shows the configured currency ends up on the cost tag.
+        var pricing = new LlmPricingOptions { Currency = "USD" };
         pricing.Models["gpt-4o"] = new ModelPrice { InputPerMillionTokens = 2.5, OutputPerMillionTokens = 10 };
         return new DataflowMetrics(meterFactory, Options.Create(pricing));
     }

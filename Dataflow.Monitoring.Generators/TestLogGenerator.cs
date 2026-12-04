@@ -4,12 +4,12 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace Dataflow.Core.Diagnostics;
+namespace Dataflow.Monitoring.Generators;
 
 /// <summary>
 /// Background service that writes sample logs at every level on an interval,
 /// to check that the logging pipeline (e.g. the OpenTelemetry exporter) works.
-/// Enable with <c>Logging:TestLogGenerator:Enabled</c>.
+/// Runs only when the API is started with <c>--generate-telemetry</c>.
 /// </summary>
 internal sealed partial class TestLogGenerator(ILogger<TestLogGenerator> logger, TimeSpan interval) : BackgroundService
 {

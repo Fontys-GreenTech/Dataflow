@@ -2,23 +2,24 @@ using System;
 using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
+using Dataflow.Core.Diagnostics;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
-namespace Dataflow.Core.Diagnostics;
+namespace Dataflow.Monitoring.Generators;
 
 /// <summary>
 /// Background service that creates a sample trace (a root span with nested child spans) on an interval,
 /// to check that trace export (e.g. to Seq) works. Logs written inside the spans carry the trace id,
 /// so they show up linked to the trace. It also records the workflow and token metrics from <see cref="DataflowMetrics"/>.
-/// Enable with <c>Logging:TestTraceGenerator:Enabled</c>.
+/// Runs only when the API is started with <c>--generate-telemetry</c>.
 /// </summary>
 internal sealed partial class TestTraceGenerator(ILogger<TestTraceGenerator> logger, DataflowMetrics metrics, TimeSpan interval) : BackgroundService
 {
     private const string WorkflowName = "test-workflow";
 
     // The name must match a source the tracer listens to (the API registers "Dataflow*").
-    public const string ActivitySourceName = "Dataflow.Core.TestTraceGenerator";
+    public const string ActivitySourceName = "Dataflow.Monitoring.Generators.TestTraceGenerator";
 
     private static readonly ActivitySource Source = new(ActivitySourceName);
 
