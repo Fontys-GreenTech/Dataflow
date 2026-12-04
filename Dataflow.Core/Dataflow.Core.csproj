@@ -7,4 +7,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Dataflow.ResultStore\Dataflow.ResultStore.csproj" />
   </ItemGroup>
+    <ItemGroup>
+        <EmbeddedResource Include="Prompts\FormattingAgent.md" LogicalName="Prompts.FormattingAgent.md" />
+    </ItemGroup>
 </Project>

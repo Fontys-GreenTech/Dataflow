@@ -18,7 +18,7 @@ public sealed class McpToolProvider(
     ILogger<McpToolProvider> logger) : IHostedService, IAsyncDisposable
 {
     private readonly List<McpClient> _clients = [];
-    public IReadOnlyList<KernelPlugin> Plugins { get; private set; } = [];
+    private Dictionary<string, KernelPlugin> _plugins = new(StringComparer.OrdinalIgnoreCase);
 
     public async Task StartAsync(CancellationToken ct)
     {
@@ -27,7 +27,8 @@ public sealed class McpToolProvider(
                 .Where(s => s.Value.Enabled)
                 .Select(s => ConnectAsync(s.Key, s.Value, ct)));
 
-        Plugins = plugins.OfType<KernelPlugin>().ToList();
+        _plugins = plugins.OfType<KernelPlugin>()
+            .ToDictionary(p => p.Name, StringComparer.OrdinalIgnoreCase);
     }
 
     private async Task<KernelPlugin?> ConnectAsync(string name, McpServerOptions cfg, CancellationToken ct)
@@ -71,6 +72,17 @@ public sealed class McpToolProvider(
             // One broken server shouldn't take the whole app (or the other servers) down
             logger.LogError(ex, "MCP '{Server}' failed to connect, skipping", name);
             return null;
+        }
+    }
+
+    public IEnumerable<KernelPlugin> GetPlugins(IEnumerable<string> names)
+    {
+        foreach (var name in names)
+        {
+            if (_plugins.TryGetValue(name, out var plugin))
+                yield return plugin;
+            else
+                logger.LogWarning("MCP server '{Server}' requested by an agent is not available", name);
         }
     }
 

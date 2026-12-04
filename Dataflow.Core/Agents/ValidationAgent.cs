@@ -1,6 +1,7 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
 using Dataflow.Core.Options;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
@@ -8,13 +9,20 @@ using Microsoft.SemanticKernel.Connectors.OpenAI;
 
 namespace Dataflow.Core.Agents;
 
-public sealed class ValidationAgent(Kernel kernel, IChatCompletionService chat, IOptions<PromptExecutionOptions> options, ITokenUsageMonitor tokenUsageMonitor)
+public sealed class ValidationAgent(
+    [FromKeyedServices(AgentNames.Validation)] Kernel kernel,
+    [FromKeyedServices(AgentNames.Validation)] IChatCompletionService chat,
+    [FromKeyedServices(AgentNames.Validation)] AgentModelOptions agentOptions,
+    IOptions<PromptExecutionOptions> options,
+    ITokenUsageMonitor tokenUsageMonitor)
 {
+    private static string ValidationAgentPrompt = @"";
+
     private readonly ChatHistory _history = new();
     private readonly OpenAIPromptExecutionSettings _settings = new()
     {
         FunctionChoiceBehavior = FunctionChoiceBehavior.Auto(),
-        Temperature = options.Value.Temperature
+        Temperature = agentOptions.Temperature ?? options.Value.Temperature
     };
 
     public async Task<string> SendAsync(string userInput, CancellationToken ct = default)

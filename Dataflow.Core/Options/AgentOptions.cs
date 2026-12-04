@@ -1,8 +1,8 @@
-﻿namespace Dataflow.Core.Options;
+﻿using System.Collections.Generic;
+
+namespace Dataflow.Core.Options;
 
 public sealed record AgentOptions
 {
-    public required string ModelId { get; init; }
-    public required string Endpoint { get; init; }
-    public required string ApiKey { get; init; }
+    public Dictionary<string, AgentModelOptions> Agents { get; set; } = new();
 }

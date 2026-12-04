@@ -4,3 +4,16 @@ GET {{Api_HostAddress}}/waarneming/00000000-0000-0000-0000-000000000000
 Accept: application/json
 
 ###
+
+POST {{Api_HostAddress}}/Waarneming/formatting
+Accept: application/json
+Content-Type: application/json
+
+"Geef mij de meest recente waarneming, de huidige datum is 2026/12/04"
+
+###
+
+GET {{Api_HostAddress}}/Waarneming/validation
+Accept: application/json
+
+###
