@@ -32,7 +32,7 @@ spec:
       containers:
         - name: dataflow-api
           # Flux image automation werkt de tag hieronder bij (marker niet weghalen).
-          image: ghcr.io/fontys-greentech/dataflow-api:latest # {"$imagepolicy": "flux-system:dataflow-api"}
+          image: ghcr.io/fontys-greentech/dataflow-api:build-2 # {"$imagepolicy": "flux-system:dataflow-api"}
           ports:
             - containerPort: 8080
           env:
