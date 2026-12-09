@@ -1,14 +1,16 @@
 ﻿using System.ComponentModel;
 using System.Text.Json.Serialization;
+using Dataflow.ResultStore.Serialization;
 
-namespace Dataflow.ResultStore;
+namespace Dataflow.ResultStore.Waarneming;
 
 [Description("Een soortwaarneming uit NDFF/GBIF.")]
-public sealed record Waarneming
+public sealed record Waarneming : IJsonSerializable<Waarneming>
 {
     // ── Internal Fields ─────────────────────────────────────────
 
     public required Guid Id { get; init; }
+    public required Guid JobId { get; init; }
     public required DateTimeOffset CreatedAt { get; init; }
 
     // ── Herkomst ────────────────────────────────────────────────

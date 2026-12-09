@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using Dataflow.ResultStore;
+using Dataflow.ResultStore.Waarneming;
 
 namespace Dataflow.Api.ExportModules;
 

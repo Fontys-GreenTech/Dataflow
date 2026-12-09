@@ -1,11 +1,8 @@
-using System;
-using System.Linq;
 using Dataflow.Api.ApplicationExtensions;
 using Dataflow.Monitoring.Generators;
 using Dataflow.Monitoring.Generators.ApplicationExtensions;
 
 using Microsoft.AspNetCore.Builder;
-using Microsoft.Extensions.DependencyInjection;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDataflowApi(builder.Configuration);

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using Dataflow.Api.ExportModules;
 using Dataflow.ResultStore;
+using Dataflow.ResultStore.Waarneming;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Dataflow.Api.Controllers;
@@ -44,6 +45,7 @@ public class ExportController : ControllerBase
         {
             // Internal Fields
             Id = Guid.NewGuid(),
+            JobId = Guid.NewGuid(),
             CreatedAt = DateTimeOffset.UtcNow,
 
             // Herkomst

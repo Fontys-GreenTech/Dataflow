@@ -1,4 +1,4 @@
-﻿namespace Dataflow.ResultStore;
+﻿namespace Dataflow.ResultStore.Waarneming;
 
 public record WaarnemingCacheOptions
 {
