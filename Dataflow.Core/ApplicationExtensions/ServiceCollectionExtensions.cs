@@ -1,4 +1,5 @@
 ﻿using Dataflow.Core.Diagnostics;
+using Dataflow.Core.Features;
 using Dataflow.ResultStore.ApplicationExtensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -18,6 +19,9 @@ public static class ServiceCollectionExtensions
 
         services.AddDependencies(configuration);
         services.AddDataflowMetrics(configuration);
+
+        services.AddScoped<JobHandler>();
+
         return services;
     }
 

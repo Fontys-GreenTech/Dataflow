@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Dataflow.Api.ResponseModels;
+using Dataflow.Core.Features;
 using Dataflow.ResultStore;
 using Dataflow.ResultStore.Job;
 using Dataflow.ResultStore.Waarneming;
@@ -11,7 +12,7 @@ namespace Dataflow.Api.Controllers;
 
 [ApiController]
 [Route("orchestrator")]
-public class OrchestratorController(JobStore jobs) : ControllerBase
+public class OrchestratorController(JobHandler handler) : ControllerBase
 {
 
     [HttpGet(Name = "request")]
@@ -20,7 +21,7 @@ public class OrchestratorController(JobStore jobs) : ControllerBase
         if (jobId == Guid.Empty)
             return OrchestratorResponse.Error(jobId, "Job id is invalid.");
 
-        var data = jobs.Get(jobId);
+        var data = handler.GetJob(jobId);
         if (data is null)
             return OrchestratorResponse.Error(jobId, "Job not found.");
 
@@ -30,12 +31,7 @@ public class OrchestratorController(JobStore jobs) : ControllerBase
     [HttpPost(Name = "request")]
     public async Task<OrchestratorResponse> CreateRequest(CancellationToken ct)
     {
-        // Create Job
-        var job = Job.New();
-        jobs.Add(job);
-
-        // TODO: Start orchestrator
-
+        var job = handler.CreateJob();
         return OrchestratorResponse.CreateOk(job.Id, "Request created");
     }
 
