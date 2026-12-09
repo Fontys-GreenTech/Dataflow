@@ -1,9 +1,16 @@
 ﻿name: CD
 
+# Deze workflow bouwt en pusht alleen het image. Uitrollen doet Flux op het cluster:
+# die ziet de nieuwe 'build-<nummer>' tag in GHCR en werkt k8s/deployment.yaml bij.
 on:
   push:
     branches:
       - main
+    # Commits van Flux (image-tag update) en pure manifest-wijzigingen hoeven geen nieuw image.
+    paths-ignore:
+      - 'k8s/**'
+      - 'clusters/**'
+      - '**/*.md'
   workflow_dispatch:
 
 env:
@@ -34,7 +41,9 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.IMAGE_NAME }}
+          # build-<nummer> is oplopend, zodat Flux de nieuwste kan kiezen (zie clusters/haven-test/image-automation.yaml).
           tags: |
+            type=raw,value=build-${{ github.run_number }}
             type=sha,format=long
             type=raw,value=latest
 
@@ -48,30 +57,3 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-  deploy:
-    name: Deploy to Haven
-    needs: build-and-push
-    runs-on: ubuntu-latest
-    # Zet in GitHub de repository-variabele HAVEN_DEPLOY_ENABLED op 'true'
-    # en het secret KUBE_CONFIG (base64 van een kubeconfig) om uitrollen aan te zetten.
-    if: ${{ vars.HAVEN_DEPLOY_ENABLED == 'true' }}
-    environment: haven
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: azure/setup-kubectl@v4
-
-      - name: Configure kubeconfig
-        run: |
-          mkdir -p ~/.kube
-          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > ~/.kube/config
-          chmod 600 ~/.kube/config
-
-      - name: Apply manifests
-        run: kubectl apply -f k8s/
-
-      - name: Roll out new image
-        run: |
-          kubectl set image deployment/dataflow-api dataflow-api=${{ env.IMAGE_NAME }}:sha-${{ github.sha }}
-          kubectl rollout status deployment/dataflow-api --timeout=180s

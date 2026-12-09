@@ -1,0 +1,55 @@
+# Flux kijkt elke 5 minuten in GHCR naar nieuwe images van dataflow-api,
+# kiest de hoogste 'build-<nummer>' tag en commit die in k8s/deployment.yaml op main.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: dataflow-api
+  namespace: flux-system
+spec:
+  image: ghcr.io/fontys-greentech/dataflow-api
+  interval: 5m
+  # Nodig zolang het GHCR-package privé is (docker-registry secret in flux-system):
+  # secretRef:
+  #   name: ghcr-pull-secret
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: dataflow-api
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: dataflow-api
+  # Tags 'build-<run_number>' uit de CD-workflow; hoogste nummer = nieuwste build.
+  filterTags:
+    pattern: '^build-(?P<num>[0-9]+)$'
+    extract: '$num'
+  policy:
+    numerical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageUpdateAutomation
+metadata:
+  name: dataflow
+  namespace: flux-system
+spec:
+  interval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  git:
+    checkout:
+      ref:
+        branch: main
+    commit:
+      author:
+        name: fluxcdbot
+        email: fluxcdbot@users.noreply.github.com
+      # [skip ci] + paths-ignore in cd.yml voorkomen dat deze commit een nieuwe build start.
+      messageTemplate: 'Flux: dataflow-api image bijgewerkt [skip ci]'
+    push:
+      branch: main
+  update:
+    path: ./k8s
+    strategy: Setters

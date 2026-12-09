@@ -691,3 +691,7 @@ fabric.properties
 # Additional files built by Visual Studio
 
 # End of https://www.toptal.com/developers/gitignore/api/jetbrains+all,dotnetcore,visualstudio,visualstudiocode,csharp
+
+# age/SOPS privésleutels nooit committen
+*.agekey
+keys.txt

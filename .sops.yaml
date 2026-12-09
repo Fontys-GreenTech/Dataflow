@@ -1,0 +1,9 @@
+# SOPS-regels: bestanden *.sops.yaml in k8s/ worden versleuteld met de age-sleutel van het cluster.
+# Alleen data/stringData wordt versleuteld, de rest (kind, naam) blijft leesbaar.
+# De privésleutel staat NIET in git: alleen in het cluster (secret flux-system/sops-age)
+# en bij het team (wachtwoordmanager). Zie scripts/new-seq-admin-secret.ps1.
+creation_rules:
+  # [/\\] zodat het zowel op Linux (/) als Windows (\) werkt.
+  - path_regex: k8s[/\\].*\.sops\.yaml$
+    encrypted_regex: ^(data|stringData)$
+    age: age1sg2szzu89mde54yk34lealj8dxgy9p2850dlrflccha92tk27a6qre0s27

@@ -19,6 +19,9 @@ internal static class WebApplicationExtensions
 
         app.UseAuthorization();
 
+        // Gebruikt door de readiness- en liveness-probes in k8s/deployment.yaml.
+        app.MapHealthChecks("/healthz");
+
         app.MapControllers();
         app.UseRouting();
 
