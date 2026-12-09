@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Dataflow.ResultStore;
+using Dataflow.ResultStore.Waarneming;
 using Shouldly;
 
 namespace Dataflow.IntegrationTests.Tests;
@@ -12,10 +13,12 @@ internal sealed class WaarnemingIntegrationTests : IntegrationTestBase
     {
         // Arrange
         Guid id = Guid.NewGuid();
+        Guid jobId = Guid.NewGuid();
         var waarneming = new Waarneming
         {
             // Internal Fields
             Id = id,
+            JobId = jobId,
             CreatedAt = DateTimeOffset.UtcNow,
 
             // Herkomst
@@ -35,7 +38,9 @@ internal sealed class WaarnemingIntegrationTests : IntegrationTestBase
             Soort = "Taxus baccata",
 
             // Locatie
-            Coordinaten = new Coordinaten(5.039875, 51.571453),
+            Coordinaten = new Coordinaten(5.039875,
+                51.571453
+            ),
             VervagingMeters = 9,
             Coordinatenstelsel = "WGS84",
             Gemeentegebied = "Tilburg",
@@ -44,7 +49,10 @@ internal sealed class WaarnemingIntegrationTests : IntegrationTestBase
             Substraat = "Bodem",
 
             // Waarneming zelf
-            ObservatieDatum = new DateOnly(2026, 1, 24),
+            ObservatieDatum = new DateOnly(2026,
+                1,
+                24
+            ),
             Telonderwerp = "Individu",
             Aantal = 1,
             Telmethode = "Onbekend",
@@ -64,8 +72,14 @@ internal sealed class WaarnemingIntegrationTests : IntegrationTestBase
             ZoekOfVangmethode = "Visuele waarneming",
             Apparatuur = "Geen",
             ValidatiestatusDeterminatie = "Approved | Automated",
-            LaatstGewijzigd = new DateTimeOffset(
-                2026, 1, 24, 13, 20, 0, TimeSpan.Zero)
+            LaatstGewijzigd = new DateTimeOffset(2026,
+                1,
+                24,
+                13,
+                20,
+                0,
+                TimeSpan.Zero
+            ),
         };
 
         await WaarnemingCache.SetAsync(waarneming);

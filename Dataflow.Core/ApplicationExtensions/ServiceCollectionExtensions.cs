@@ -1,8 +1,10 @@
-﻿using System;
+using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Net.Http;
 using Dataflow.Core.Agents;
 using Dataflow.Core.Options;
+using Dataflow.Core.Diagnostics;
+using Dataflow.Core.Features;
 using Dataflow.ResultStore.ApplicationExtensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -31,6 +33,21 @@ public static class ServiceCollectionExtensions
         services.AddAgents(configuration);
 
         services.AddDependencies(configuration);
+        services.AddDataflowMetrics(configuration);
+
+        services.AddScoped<JobHandler>();
+
+        return services;
+    }
+
+    private static IServiceCollection AddDataflowMetrics(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.Configure<LlmPricingOptions>(configuration.GetSection(LlmPricingOptions.SectionName));
+        services.AddSingleton<DataflowMetrics>();
+
+        // Whole-machine CPU, memory, network and disk metrics.
+        services.AddHostedService<SystemMetrics>();
+
         return services;
     }
 

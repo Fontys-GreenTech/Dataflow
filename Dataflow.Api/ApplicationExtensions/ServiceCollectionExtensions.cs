@@ -1,4 +1,6 @@
-﻿using Dataflow.Core.ApplicationExtensions;
+﻿using System.Linq;
+using Dataflow.Api.ExportModules;
+using Dataflow.Core.ApplicationExtensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,6 +13,7 @@ public static class ServiceCollectionExtensions
         services.AddControllers();
         services.AddOpenApi();
 
+        services.AddExportModules(configuration);
         services.AddDependencies(configuration);
         return services;
     }
@@ -18,6 +21,17 @@ public static class ServiceCollectionExtensions
     private static IServiceCollection AddDependencies(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddDataflowCore(configuration);
+        return services;
+    }
+
+    private static IServiceCollection AddExportModules(this IServiceCollection services, IConfiguration configuration)
+    {
+        var moduleTypes = typeof(IExportModule).Assembly.GetTypes()
+            .Where(t => t.IsClass && !t.IsAbstract && typeof(IExportModule).IsAssignableFrom(t));
+
+        foreach (var type in moduleTypes)
+            services.AddTransient(typeof(IExportModule), type);
+
         return services;
     }
 }

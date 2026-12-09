@@ -1,5 +1,6 @@
 using System.Net.Http;
 using Dataflow.ResultStore;
+using Dataflow.ResultStore.Waarneming;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Dataflow.IntegrationTests;

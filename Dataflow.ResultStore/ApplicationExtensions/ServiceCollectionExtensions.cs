@@ -1,4 +1,6 @@
-﻿using Microsoft.Extensions.Configuration;
+﻿using Dataflow.ResultStore.Job;
+using Dataflow.ResultStore.Waarneming;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NeoSmart.Caching.Sqlite;
 
@@ -23,6 +25,7 @@ public static class ServiceCollectionExtensions
 
         services.Configure<WaarnemingCacheOptions>(configuration.GetSection(nameof(WaarnemingCacheOptions)));
         services.AddSingleton<WaarnemingCache>();
+        services.AddSingleton<JobStore>();
 
         return services;
     }
