@@ -5,4 +5,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Dataflow.ResultStore\Dataflow.ResultStore.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Dataflow.Core.Tests" />
+  </ItemGroup>
 </Project>
