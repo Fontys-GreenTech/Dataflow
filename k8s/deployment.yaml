@@ -6,7 +6,16 @@ metadata:
   labels:
     app: dataflow-api
 spec:
+  # Bewust 1 replica: de SQLite-cache staat per pod in /tmp, dus meer pods geven verschillende antwoorden.
   replicas: 1
+  # Zero downtime: eerst nieuwe pod starten en ready laten worden, pas daarna de oude stoppen.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  # Nieuwe pod moet 10s ready blijven voordat hij als 'beschikbaar' telt.
+  minReadySeconds: 10
   selector:
     matchLabels:
       app: dataflow-api
@@ -15,6 +24,8 @@ spec:
       labels:
         app: dataflow-api
     spec:
+      # Ruimte voor preStop (10s) + afronden van lopende requests (ASP.NET wacht standaard 30s).
+      terminationGracePeriodSeconds: 45
       # Nodig zolang het GHCR-package privé is (secret aanmaken met kubectl create secret docker-registry):
       # imagePullSecrets:
       #   - name: ghcr-pull-secret
@@ -23,16 +34,40 @@ spec:
           image: ghcr.io/fontys-greentech/dataflow-api:latest
           ports:
             - containerPort: 8080
+          env:
+            # Seq draait in hetzelfde cluster (zie seq.yaml); 5341 is de ingest-poort.
+            - name: Logging__OpenTelemetry__EndpointUrl
+              value: http://seq:5341/ingest/otlp/v1/logs
+            - name: Logging__OpenTelemetry__TracesEndpointUrl
+              value: http://seq:5341/ingest/otlp/v1/traces
+            - name: Logging__OpenTelemetry__MetricsEndpointUrl
+              value: http://seq:5341/ingest/otlp/v1/metrics
+            - name: HostOptions__ShutdownTimeout
+              value: "00:00:30"
+          lifecycle:
+            # Even wachten voordat de app het stopsignaal krijgt, zodat de Service de pod eerst
+            # uit de endpoints haalt en er geen nieuwe requests meer naartoe gaan.
+            preStop:
+              sleep:
+                seconds: 10
+          startupProbe:
+            httpGet:
+              path: /healthz
+              port: 8080
+            periodSeconds: 2
+            failureThreshold: 30
           readinessProbe:
-            tcpSocket:
+            httpGet:
+              path: /healthz
               port: 8080
-            initialDelaySeconds: 5
-            periodSeconds: 10
+            periodSeconds: 5
+            failureThreshold: 2
           livenessProbe:
-            tcpSocket:
+            httpGet:
+              path: /healthz
               port: 8080
-            initialDelaySeconds: 15
             periodSeconds: 20
+            failureThreshold: 3
           resources:
             limits:
               cpu: '1'

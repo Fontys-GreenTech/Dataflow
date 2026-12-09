@@ -12,6 +12,7 @@ public static class ServiceCollectionExtensions
     {
         services.AddControllers();
         services.AddOpenApi();
+        services.AddHealthChecks();
 
         services.AddExportModules(configuration);
         services.AddDependencies(configuration);
