@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dataflow-api
+  namespace: default
+  labels:
+    app: dataflow-api
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dataflow-api
+  template:
+    metadata:
+      labels:
+        app: dataflow-api
+    spec:
+      # Nodig zolang het GHCR-package privé is (secret aanmaken met kubectl create secret docker-registry):
+      # imagePullSecrets:
+      #   - name: ghcr-pull-secret
+      containers:
+        - name: dataflow-api
+          image: ghcr.io/fontys-greentech/dataflow-api:latest
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 8080
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            limits:
+              cpu: '1'
+              memory: 256Mi
+            requests:
+              cpu: 50m
+              memory: 128Mi
