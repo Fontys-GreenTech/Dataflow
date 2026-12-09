@@ -1,9 +1,16 @@
 ﻿name: CD
 
+# Deze workflow bouwt en pusht alleen het image. Uitrollen doet Flux op het cluster:
+# die ziet de nieuwe 'build-<nummer>' tag in GHCR en werkt k8s/deployment.yaml bij.
 on:
   push:
     branches:
       - main
+    # Commits van Flux (image-tag update) en pure manifest-wijzigingen hoeven geen nieuw image.
+    paths-ignore:
+      - 'k8s/**'
+      - 'clusters/**'
+      - '**/*.md'
   workflow_dispatch:
 
 env:
@@ -34,7 +41,9 @@ jobs:
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.IMAGE_NAME }}
+          # build-<nummer> is oplopend, zodat Flux de nieuwste kan kiezen (zie clusters/haven-test/image-automation.yaml).
           tags: |
+            type=raw,value=build-${{ github.run_number }}
             type=sha,format=long
             type=raw,value=latest
 
@@ -48,53 +57,3 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-  deploy:
-    name: Deploy to Haven
-    needs: build-and-push
-    runs-on: ubuntu-latest
-    # Zet in GitHub de repository-variabele HAVEN_DEPLOY_ENABLED op 'true'
-    # en de secrets KUBE_CONFIG (base64 van een kubeconfig) en SEQ_ADMIN_PASS om uitrollen aan te zetten.
-    if: ${{ vars.HAVEN_DEPLOY_ENABLED == 'true' }}
-    environment: haven
-    steps:
-      - uses: actions/checkout@v7
-
-      - uses: azure/setup-kubectl@v4
-
-      - name: Configure kubeconfig
-        env:
-          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
-        run: |
-          mkdir -p ~/.kube
-          echo "$KUBE_CONFIG" | base64 -d > ~/.kube/config
-          chmod 600 ~/.kube/config
-
-      # Maakt het Secret aan of werkt het bij (idempotent). Let op: Seq gebruikt het
-      # wachtwoord alleen bij de allereerste start; later wijzigen gaat via de Seq-UI.
-      - name: Sync Seq admin secret
-        env:
-          SEQ_ADMIN_PASS: ${{ secrets.SEQ_ADMIN_PASS }}
-        run: |
-          if [ -z "$SEQ_ADMIN_PASS" ]; then
-            echo "::error::GitHub secret SEQ_ADMIN_PASS ontbreekt of is leeg"
-            exit 1
-          fi
-          kubectl create secret generic seq-admin \
-            --from-literal=password="$SEQ_ADMIN_PASS" \
-            --dry-run=client -o yaml | kubectl apply -f -
-
-      # Image-tag van deze commit in het manifest zetten, zodat apply in één rolling update uitrolt.
-      - name: Pin image tag
-        run: sed -i "s|${IMAGE_NAME}:latest|${IMAGE_NAME}:sha-${GITHUB_SHA}|" k8s/deployment.yaml
-
-      - name: Apply manifests
-        run: kubectl apply -f k8s/
-
-      - name: Wait for rollout
-        run: |
-          if ! kubectl rollout status deployment/dataflow-api --timeout=300s; then
-            echo "::error::Rollout mislukt, terug naar vorige versie"
-            kubectl rollout undo deployment/dataflow-api
-            exit 1
-          fi
