@@ -11,7 +11,7 @@ public class WaarnemingHandler(ILogger<WaarnemingHandler> logger, FormattingAgen
     public async Task CollectWaarnemingenAsync(CollectWaarnemingenRequest request, CancellationToken ct)
     {
         logger.CollectingWaarnemingen(request.JobId, request);
-        var waarnemingen = await formatting.CollectAsync(
+        var waarnemingen = await formatting.CollectAsync(request.JobId,
             request.MinCoord, request.MaxCoord,
             request.DateFrom, request.DateTo,
         ct);
@@ -19,7 +19,7 @@ public class WaarnemingHandler(ILogger<WaarnemingHandler> logger, FormattingAgen
         logger.Log(LogLevel.Information, "Waarnemingen: {0}", waarnemingen);
 
         logger.ComparingWaarnemingen(request.JobId);
-        var comparisons = await comparison.CompareAsync(waarnemingen, ct);
+        var comparisons = await comparison.CompareAsync(request.JobId, waarnemingen, ct);
 
         logger.Log(LogLevel.Information, "Comparisons: {0}", comparisons);
 

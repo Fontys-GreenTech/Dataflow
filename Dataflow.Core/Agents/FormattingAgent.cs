@@ -1,6 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using Dataflow.Core.Diagnostics;
@@ -33,9 +36,17 @@ public sealed class FormattingAgent(
         Temperature = agentOptions.Temperature ?? options.Value.Temperature
     };
 
-    public async Task<List<Waarneming>> CollectAsync(Coordinaten min, Coordinaten max, DateOnly from, DateOnly to, CancellationToken ct = default)
+    public async Task<List<Waarneming>> CollectAsync(Guid jobId, Coordinaten min, Coordinaten max, DateOnly from, DateOnly to, CancellationToken ct = default)
     {
-        _history.AddUserMessage($"Verzamel waarnemingen tussen {from} en {to} binnen de volgende coordinaten: [min: {min}, max: {max}]");
+        var inv = CultureInfo.InvariantCulture;
+        var bbox = string.Join(',',
+            min.Lengtegraad.ToString(inv), min.Breedtegraad.ToString(inv),
+            max.Lengtegraad.ToString(inv), max.Breedtegraad.ToString(inv));
+        _history.AddUserMessage(
+            $"""
+            Verzamel waarnemingen van {from.ToString("yyyy-MM-dd", inv)} tot en met {to.ToString("yyyy-MM-dd", inv)} binnen bbox {bbox} (minLon,minLat,maxLon,maxLat, WGS84).
+            Roep eerst ndff_search_observations aan met bbox="{bbox}", start="{from.ToString("yyyy-MM-dd", inv)}" en end="{to.ToString("yyyy-MM-dd", inv)}", en zet de resultaten om naar het schema.
+            """);
         var result = await chat.GetChatMessageContentAsync(_history, _settings, kernel, ct);
 
         if (result.InnerContent is OpenAI.Chat.ChatCompletion innerContent)
@@ -50,7 +61,19 @@ public sealed class FormattingAgent(
         {
             throw new AgentOutputException("Agent response was empty.");
         }
-        var waarnemingen = JsonSerializer.Deserialize<List<Waarneming>>(content);
+        // The agent doesn't know the internal fields (they're left out of its schema), so stamp them here
+        List<Waarneming>? waarnemingen = null;
+        if (JsonNode.Parse(content) is JsonArray items)
+        {
+            var createdAt = DateTimeOffset.UtcNow;
+            foreach (var item in items.OfType<JsonObject>())
+            {
+                item["Id"] = Guid.NewGuid();
+                item["JobId"] = jobId;
+                item["CreatedAt"] = createdAt;
+            }
+            waarnemingen = items.Deserialize<List<Waarneming>>();
+        }
 
         if (waarnemingen is null)
         {

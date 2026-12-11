@@ -12,7 +12,7 @@ namespace Dataflow.ResultStore;
 public static class WaarnemingSchema
 {
     // Internal fields the agent should not fill in.
-    private static readonly HashSet<string> Excluded = ["Id", "CreatedAt"];
+    private static readonly HashSet<string> Excluded = ["Id", "JobId", "CreatedAt"];
 
     private static readonly Lazy<string> Schema = new(Build);
 

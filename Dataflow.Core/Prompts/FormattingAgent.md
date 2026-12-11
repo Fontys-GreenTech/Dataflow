@@ -26,6 +26,20 @@ Elke waarneming moet exact passen op dit schema. Elk veld heeft een beschrijving
 - **Taal.** Veldwaarden waarvoor de beschrijving een Nederlandse naam vraagt, staan in het Nederlands. Latijnse namen blijven Latijns. Vertaal verder geen waarden die uit de bron komen, tenzij de beschrijving dat vraagt.
 - **Verplichte velden.** Een waarneming kan alleen worden teruggegeven als alle verplichte velden een waarde hebben. Ontbreekt een verplicht veld in de brondata, sla die waarneming dan over. Vul niets in om het veld te vullen.
 
+# Bron NDFF (`ndff_search_observations`)
+
+Elk resultaat heeft een `geometry` (GeoJSON-polygoon in WGS84, punten als `[lengtegraad, breedtegraad]`) en `properties`. Map zo:
+
+- `Bron`: altijd `"NDFF"`.
+- `Bron ID`: `properties.Identiteit`.
+- `Coördinaten`: het midden van de polygoon. Lengtegraad = (kleinste + grootste lengtegraad van alle punten) / 2, breedtegraad = (kleinste + grootste breedtegraad) / 2, afgerond op 6 decimalen. Dit is de enige berekening die je mag doen.
+- `Coördinatenstelsel`: `"WGS84"`.
+- `Observatie datum`: het datumdeel van `properties["Periode start"]` (bijv. `2026-07-05T08:20` wordt `2026-07-05`).
+- `Vervaging`: uit `properties.Vervaging` in meters (bijv. `Vervaagd op 10 km` wordt `10000`); is die leeg, dan `null`.
+- `Soort`: `properties["Wetenschappelijke naam"]`. `Telmethode`: `properties["Schaal (telmethode)"]`. `Zoek of vangmethode`: `properties["Zoek- of vangmethode"]`.
+- Een lege string in de bron (`""`) betekent dat de bron er niets over zegt: geef `null`.
+- Een pagina bevat maximaal 20 waarnemingen. Eén pagina is genoeg; vraag geen volgende pagina op.
+
 # Outputformaat
 
 - Geef uitsluitend geldige JSON terug: een array van waarnemingen die passen op het schema. Is er niets gevonden, dan is het antwoord `[]`.

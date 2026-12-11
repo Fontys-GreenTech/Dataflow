@@ -1,5 +1,8 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Threading;
 using System.Threading.Tasks;
 using Dataflow.Core.Diagnostics;
@@ -32,7 +35,7 @@ public sealed class ComparisonAgent(
         Temperature = agentOptions.Temperature ?? options.Value.Temperature
     };
 
-    public async Task<List<MergeResult>> CompareAsync(IReadOnlyCollection<Waarneming> waarnemingen, CancellationToken ct = default)
+    public async Task<MergeResult> CompareAsync(Guid jobId, IReadOnlyCollection<Waarneming> waarnemingen, CancellationToken ct = default)
     {
         var waarnemingenJson = JsonSerializer.Serialize(waarnemingen);
         _history.AddUserMessage(waarnemingenJson);
@@ -51,15 +54,30 @@ public sealed class ComparisonAgent(
         {
             throw new AgentOutputException("Agent response was empty.");
         }
-        var mergeResults = JsonSerializer.Deserialize<List<MergeResult>>(content);
+        // The prompt asks for one object: { "Waarnemingen": [...], "Samenvoegingen": [...] }
+        MergeResult? mergeResult = null;
+        if (JsonNode.Parse(content) is JsonObject root)
+        {
+            // The internal fields aren't in the agent's schema: keep an Id the agent passed through, else stamp new ones
+            var createdAt = DateTimeOffset.UtcNow;
+            if (root["Waarnemingen"] is JsonArray items)
+                foreach (var item in items.OfType<JsonObject>())
+                {
+                    if (!Guid.TryParse(item["Id"]?.ToString(), out _))
+                        item["Id"] = Guid.NewGuid();
+                    item["JobId"] = jobId;
+                    item["CreatedAt"] ??= createdAt;
+                }
+            mergeResult = root.Deserialize<MergeResult>();
+        }
 
-        if (mergeResults is null)
+        if (mergeResult is null)
         {
             // TODO: Truncate content? Also log instead of exceptions
-            throw new AgentOutputException($"Agent response could not be parsed to Waarneming: {content}");
+            throw new AgentOutputException($"Agent response could not be parsed to MergeResult: {content}");
         }
 
         _history.AddAssistantMessage(content);
-        return mergeResults;
+        return mergeResult;
     }
 }

@@ -4,10 +4,12 @@ using System.Threading.Tasks;
 using Dataflow.Core.Features.Waarnemingen;
 using Dataflow.ResultStore.Job;
 using Dataflow.ResultStore.Waarnemingen;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace Dataflow.Core.Features.Jobs;
 
-public class JobHandler(JobStore jobs, WaarnemingHandler waarnemingHandler)
+public class JobHandler(JobStore jobs, IServiceScopeFactory scopeFactory, ILogger<JobHandler> logger)
 {
     public Job CreateJob()
     {
@@ -17,14 +19,29 @@ public class JobHandler(JobStore jobs, WaarnemingHandler waarnemingHandler)
         var collectRequest = new CollectWaarnemingenRequest
         {
             // TODO: From request
-            MinCoord = new Coordinaten { Breedtegraad = 51.5282, Lengtegraad = 5.0474 },
-            MaxCoord = new Coordinaten { Breedtegraad = 51.5828, Lengtegraad = 5.1352 },
-            DateFrom = DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(-6),
-            DateTo = DateOnly.FromDateTime(DateTime.UtcNow),
+            MinCoord = new Coordinaten { Lengtegraad = 4.94785, Breedtegraad = 51.52950 },
+            MaxCoord = new Coordinaten { Lengtegraad = 5.13545, Breedtegraad = 51.61785 },
+            DateFrom = new DateOnly(2026, 6, 11),
+            DateTo = new DateOnly(2026, 12, 11),
             JobId = job.Id
         };
 
-        Task.Run(() => waarnemingHandler.CollectWaarnemingenAsync(collectRequest, CancellationToken.None));
+        // The job outlives the HTTP request, so it needs its own DI scope:
+        // the request scope (and the agents' kernels built from it) is disposed when the response is sent.
+        Task.Run(async () =>
+        {
+            try
+            {
+                await using var scope = scopeFactory.CreateAsyncScope();
+                var waarnemingHandler = scope.ServiceProvider.GetRequiredService<WaarnemingHandler>();
+                await waarnemingHandler.CollectWaarnemingenAsync(collectRequest, CancellationToken.None);
+            }
+            catch (Exception ex)
+            {
+                // Nothing awaits this task, so without this the failure would vanish
+                logger.LogError(ex, "[Job {JobId}] failed", job.Id);
+            }
+        });
 
         return job;
     }

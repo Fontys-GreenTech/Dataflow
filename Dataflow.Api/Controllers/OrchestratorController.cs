@@ -12,7 +12,7 @@ namespace Dataflow.Api.Controllers;
 public class OrchestratorController(JobHandler handler) : ControllerBase
 {
 
-    [HttpGet(Name = "request")]
+    [HttpGet("{jobId:guid}", Name = "GetJob")]
     public async Task<OrchestratorResponse> FetchRequest([FromRoute] Guid jobId, CancellationToken ct)
     {
         if (jobId == Guid.Empty)
@@ -25,7 +25,7 @@ public class OrchestratorController(JobHandler handler) : ControllerBase
         return OrchestratorResponse.GetOk(jobId, "success", data);
     }
 
-    [HttpPost(Name = "request")]
+    [HttpPost(Name = "CreateJob")]
     public async Task<OrchestratorResponse> CreateRequest(CancellationToken ct)
     {
         var job = handler.CreateJob();

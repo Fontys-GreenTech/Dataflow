@@ -76,7 +76,7 @@ Geef uitsluitend geldige JSON terug in deze structuur:
 "Conflicten": [
 {
 "Veld": "Aantal",
-"Waarden": { "GBIF": "1", "NDFF": "3" },
+"Waarden": [ { "Bron": "GBIF", "Waarde": "1" }, { "Bron": "NDFF", "Waarde": "3" } ],
 "Gekozen": "3",
 "Reden": "Hogere bronprioriteit (NDFF)."
 }
