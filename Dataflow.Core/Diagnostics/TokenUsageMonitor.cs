@@ -1,4 +1,4 @@
-﻿namespace Dataflow.Core.Agents;
+﻿namespace Dataflow.Core.Diagnostics;
 
 public sealed class TokenUsageMonitor : ITokenUsageMonitor
 {

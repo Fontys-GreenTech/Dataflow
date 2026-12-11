@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using Dataflow.Core.Diagnostics;
 using Dataflow.Core.Exceptions;
 using Dataflow.Core.Options;
 using Dataflow.Core.Prompts;
@@ -32,9 +33,9 @@ public sealed class FormattingAgent(
         Temperature = agentOptions.Temperature ?? options.Value.Temperature
     };
 
-    public async Task<List<Waarneming>?> SendAsync(string userInput, CancellationToken ct = default)
+    public async Task<List<Waarneming>> CollectAsync(Coordinaten min, Coordinaten max, DateOnly from, DateOnly to, CancellationToken ct = default)
     {
-        _history.AddUserMessage(userInput);
+        _history.AddUserMessage($"Verzamel waarnemingen tussen {from} en {to} binnen de volgende coordinaten: [min: {min}, max: {max}]");
         var result = await chat.GetChatMessageContentAsync(_history, _settings, kernel, ct);
 
         if (result.InnerContent is OpenAI.Chat.ChatCompletion innerContent)

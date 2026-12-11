@@ -63,7 +63,7 @@ public static class ServiceCollectionExtensions
         services.AddHostedService(sp => sp.GetRequiredService<McpToolProvider>());
 
         services.AddAgent<FormattingAgent>(AgentNames.Formatting, options);
-        services.AddAgent<ValidationAgent>(AgentNames.Validation, options);
+        services.AddAgent<ComparisonAgent>(AgentNames.Comparison, options);
         return services;
     }
 

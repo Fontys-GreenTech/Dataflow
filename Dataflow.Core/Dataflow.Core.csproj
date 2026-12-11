@@ -14,4 +14,9 @@
         <EmbeddedResource Include="Prompts\FormattingAgent.md" LogicalName="Prompts.FormattingAgent.md" />
         <EmbeddedResource Include="Prompts\ComparisonAgent.md" LogicalName="Prompts.ComparisonAgent.md" />
     </ItemGroup>
+    <ItemGroup>
+      <Compile Update="Features\Waarnemingen\WaarnemingHandlerLogger.cs">
+        <DependentUpon>WaarnemingHandler.cs</DependentUpon>
+      </Compile>
+    </ItemGroup>
 </Project>

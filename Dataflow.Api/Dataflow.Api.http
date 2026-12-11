@@ -9,16 +9,3 @@ POST {{Api_HostAddress}}/orchestrator
 Accept: application/json
 
 ###
-
-POST {{Api_HostAddress}}/Waarneming/formatting
-Accept: application/json
-Content-Type: application/json
-
-"Geef mij de meest recente waarneming, de huidige datum is 2026/12/04"
-
-###
-
-GET {{Api_HostAddress}}/Waarneming/validation
-Accept: application/json
-
-###

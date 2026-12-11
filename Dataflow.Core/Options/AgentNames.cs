@@ -4,5 +4,5 @@
 public static class AgentNames
 {
     public const string Formatting = "Formatting";
-    public const string Validation = "Validation";
+    public const string Comparison = "Comparison";
 }

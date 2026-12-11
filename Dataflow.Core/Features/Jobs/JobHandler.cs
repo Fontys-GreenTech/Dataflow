@@ -17,8 +17,10 @@ public class JobHandler(JobStore jobs, WaarnemingHandler waarnemingHandler)
         var collectRequest = new CollectWaarnemingenRequest
         {
             // TODO: From request
-            MinCoord = new Coordinaten { Breedtegraad = 0, Lengtegraad = 0 },
-            MaxCoord = new Coordinaten { Breedtegraad = 0, Lengtegraad = 0 },
+            MinCoord = new Coordinaten { Breedtegraad = 51.5282, Lengtegraad = 5.0474 },
+            MaxCoord = new Coordinaten { Breedtegraad = 51.5828, Lengtegraad = 5.1352 },
+            DateFrom = DateOnly.FromDateTime(DateTime.UtcNow).AddMonths(-6),
+            DateTo = DateOnly.FromDateTime(DateTime.UtcNow),
             JobId = job.Id
         };
 

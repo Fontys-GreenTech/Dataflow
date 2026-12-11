@@ -1,8 +1,13 @@
-﻿using System.Threading;
+﻿using System.Collections.Generic;
+using System.Text.Json;
+using System.Threading;
 using System.Threading.Tasks;
+using Dataflow.Core.Diagnostics;
+using Dataflow.Core.Exceptions;
 using Dataflow.Core.Options;
 using Dataflow.Core.Prompts;
 using Dataflow.ResultStore;
+using Dataflow.ResultStore.Waarnemingen;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.SemanticKernel;
@@ -11,10 +16,10 @@ using Microsoft.SemanticKernel.Connectors.OpenAI;
 
 namespace Dataflow.Core.Agents;
 
-public sealed class ValidationAgent(
-    [FromKeyedServices(AgentNames.Validation)] Kernel kernel,
-    [FromKeyedServices(AgentNames.Validation)] IChatCompletionService chat,
-    [FromKeyedServices(AgentNames.Validation)] AgentModelOptions agentOptions,
+public sealed class ComparisonAgent(
+    [FromKeyedServices(AgentNames.Comparison)] Kernel kernel,
+    [FromKeyedServices(AgentNames.Comparison)] IChatCompletionService chat,
+    [FromKeyedServices(AgentNames.Comparison)] AgentModelOptions agentOptions,
     IOptions<PromptExecutionOptions> options,
     ITokenUsageMonitor tokenUsageMonitor)
 {
@@ -27,9 +32,11 @@ public sealed class ValidationAgent(
         Temperature = agentOptions.Temperature ?? options.Value.Temperature
     };
 
-    public async Task<string> SendAsync(string userInput, CancellationToken ct = default)
+    public async Task<List<MergeResult>> CompareAsync(IReadOnlyCollection<Waarneming> waarnemingen, CancellationToken ct = default)
     {
-        _history.AddUserMessage(userInput);
+        var waarnemingenJson = JsonSerializer.Serialize(waarnemingen);
+        _history.AddUserMessage(waarnemingenJson);
+
         var result = await chat.GetChatMessageContentAsync(_history, _settings, kernel, ct);
 
         if (result.InnerContent is OpenAI.Chat.ChatCompletion innerContent)
@@ -39,7 +46,20 @@ public sealed class ValidationAgent(
             tokenUsageMonitor.TotalTokens = innerContent.Usage.TotalTokenCount;
         }
 
-        _history.AddAssistantMessage(result.Content ?? string.Empty);
-        return result.Content ?? string.Empty;
+        var content = result.Content;
+        if (content is null)
+        {
+            throw new AgentOutputException("Agent response was empty.");
+        }
+        var mergeResults = JsonSerializer.Deserialize<List<MergeResult>>(content);
+
+        if (mergeResults is null)
+        {
+            // TODO: Truncate content? Also log instead of exceptions
+            throw new AgentOutputException($"Agent response could not be parsed to Waarneming: {content}");
+        }
+
+        _history.AddAssistantMessage(content);
+        return mergeResults;
     }
 }
