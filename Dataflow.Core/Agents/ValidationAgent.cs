@@ -1,6 +1,8 @@
 ﻿using System.Threading;
 using System.Threading.Tasks;
 using Dataflow.Core.Options;
+using Dataflow.Core.Prompts;
+using Dataflow.ResultStore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.SemanticKernel;
@@ -16,9 +18,9 @@ public sealed class ValidationAgent(
     IOptions<PromptExecutionOptions> options,
     ITokenUsageMonitor tokenUsageMonitor)
 {
-    private static string ValidationAgentPrompt = @"";
-
-    private readonly ChatHistory _history = new();
+    private readonly ChatHistory _history = new(
+        PromptLoader.Load("ComparisonAgent.md")
+        .Replace("{{JSON_SCHEMA}}", WaarnemingSchema.Json));
     private readonly OpenAIPromptExecutionSettings _settings = new()
     {
         FunctionChoiceBehavior = FunctionChoiceBehavior.Auto(),

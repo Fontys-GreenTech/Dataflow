@@ -2,10 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Dataflow.Api.ResponseModels;
-using Dataflow.Core.Features;
-using Dataflow.ResultStore;
-using Dataflow.ResultStore.Job;
-using Dataflow.ResultStore.Waarneming;
+using Dataflow.Core.Features.Jobs;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Dataflow.Api.Controllers;

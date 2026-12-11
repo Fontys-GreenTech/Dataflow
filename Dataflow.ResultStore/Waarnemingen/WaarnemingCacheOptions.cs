@@ -1,4 +1,4 @@
-﻿namespace Dataflow.ResultStore.Waarneming;
+﻿namespace Dataflow.ResultStore.Waarnemingen;
 
 public sealed record WaarnemingCacheOptions
 {

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Threading.Tasks;
 using Dataflow.ResultStore;
-using Dataflow.ResultStore.Waarneming;
+using Dataflow.ResultStore.Waarnemingen;
 using Shouldly;
 
 namespace Dataflow.IntegrationTests.Tests;

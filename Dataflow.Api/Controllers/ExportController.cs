@@ -2,8 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Dataflow.Api.ExportModules;
-using Dataflow.ResultStore;
-using Dataflow.ResultStore.Waarneming;
+using Dataflow.ResultStore.Waarnemingen;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Dataflow.Api.Controllers;

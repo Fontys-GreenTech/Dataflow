@@ -12,5 +12,6 @@
     </ItemGroup>
     <ItemGroup>
         <EmbeddedResource Include="Prompts\FormattingAgent.md" LogicalName="Prompts.FormattingAgent.md" />
+        <EmbeddedResource Include="Prompts\ComparisonAgent.md" LogicalName="Prompts.ComparisonAgent.md" />
     </ItemGroup>
 </Project>

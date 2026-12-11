@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Diagnostics.Metrics;
 using System.Linq;
 using Dataflow.Core.Diagnostics;
-using Microsoft.Extensions.Options;
 using Shouldly;
 
 namespace Dataflow.Core.Tests.Diagnostics;
@@ -120,7 +119,7 @@ public sealed class MetricsTests : IDisposable
         // Not the default (EUR), so the test shows the configured currency ends up on the cost tag.
         var pricing = new LlmPricingOptions { Currency = "USD" };
         pricing.Models["gpt-4o"] = new ModelPrice { InputPerMillionTokens = 2.5, OutputPerMillionTokens = 10 };
-        return new DataflowMetrics(meterFactory, Options.Create(pricing));
+        return new DataflowMetrics(meterFactory, Microsoft.Extensions.Options.Options.Create(pricing));
     }
 
     private void Record<T>(Instrument instrument, T value, ReadOnlySpan<KeyValuePair<string, object?>> tags, object? state)

@@ -1,5 +1,5 @@
 ﻿using Dataflow.ResultStore.Job;
-using Dataflow.ResultStore.Waarneming;
+using Dataflow.ResultStore.Waarnemingen;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using NeoSmart.Caching.Sqlite;

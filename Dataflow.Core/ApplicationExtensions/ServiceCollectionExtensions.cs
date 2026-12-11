@@ -5,6 +5,8 @@ using Dataflow.Core.Agents;
 using Dataflow.Core.Options;
 using Dataflow.Core.Diagnostics;
 using Dataflow.Core.Features;
+using Dataflow.Core.Features.Jobs;
+using Dataflow.Core.Features.Waarnemingen;
 using Dataflow.ResultStore.ApplicationExtensions;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -36,6 +38,7 @@ public static class ServiceCollectionExtensions
         services.AddDataflowMetrics(configuration);
 
         services.AddScoped<JobHandler>();
+        services.AddScoped<WaarnemingHandler>();
 
         return services;
     }

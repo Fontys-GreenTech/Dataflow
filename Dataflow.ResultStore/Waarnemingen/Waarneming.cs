@@ -2,7 +2,7 @@
 using System.Text.Json.Serialization;
 using Dataflow.ResultStore.Serialization;
 
-namespace Dataflow.ResultStore.Waarneming;
+namespace Dataflow.ResultStore.Waarnemingen;
 
 [Description("Een soortwaarneming uit NDFF/GBIF.")]
 public sealed record Waarneming : IJsonSerializable<Waarneming>

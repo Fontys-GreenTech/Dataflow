@@ -2,7 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Dataflow.ResultStore.Waarneming;
+using Dataflow.ResultStore.Waarnemingen;
 
 namespace Dataflow.Api.ExportModules.Modules;
 
