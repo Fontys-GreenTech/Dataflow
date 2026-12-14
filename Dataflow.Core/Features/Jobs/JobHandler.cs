@@ -11,18 +11,17 @@ namespace Dataflow.Core.Features.Jobs;
 
 public class JobHandler(JobStore jobs, IServiceScopeFactory scopeFactory, ILogger<JobHandler> logger)
 {
-    public Job CreateJob()
+    public Job CreateJob(Coordinaten min, Coordinaten max, DateOnly from, DateOnly to)
     {
         var job = Job.New();
         jobs.Add(job);
 
         var collectRequest = new CollectWaarnemingenRequest
         {
-            // TODO: From request
-            MinCoord = new Coordinaten { Lengtegraad = 4.94785, Breedtegraad = 51.52950 },
-            MaxCoord = new Coordinaten { Lengtegraad = 5.13545, Breedtegraad = 51.61785 },
-            DateFrom = new DateOnly(2026, 6, 11),
-            DateTo = new DateOnly(2026, 12, 11),
+            MinCoord = min,
+            MaxCoord = max,
+            DateFrom = from,
+            DateTo = to,
             JobId = job.Id
         };
 

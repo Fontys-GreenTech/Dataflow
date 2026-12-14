@@ -26,9 +26,11 @@ public sealed class ComparisonAgent(
     IOptions<PromptExecutionOptions> options,
     ITokenUsageMonitor tokenUsageMonitor)
 {
-    private readonly ChatHistory _history = new(
+    private static readonly Lazy<string> Prompt = new(() =>
         PromptLoader.Load("ComparisonAgent.md")
         .Replace("{{JSON_SCHEMA}}", WaarnemingSchema.Json));
+
+    private readonly ChatHistory _history = new(Prompt.Value);
     private readonly OpenAIPromptExecutionSettings _settings = new()
     {
         FunctionChoiceBehavior = FunctionChoiceBehavior.Auto(),
