@@ -1,8 +1,6 @@
 # Seq: ontvangt logs, traces en metrics van dataflow-api via OTLP.
 #
-# Het admin-wachtwoord komt uit Secret 'seq-admin'. De CD-workflow maakt dat aan vanuit
-# het GitHub-secret SEQ_ADMIN_PASS. Handmatig uitrollen? Maak het dan eerst zelf aan (niet in git):
-#   kubectl create secret generic seq-admin --from-literal=password=<sterk-wachtwoord>
+# Het admin-wachtwoord komt uit Secret 'seq-admin' (k8s/seq-admin.sops.yaml, versleuteld met SOPS).
 #
 # UI bekijken:
 #   kubectl port-forward services/seq 8081:80   ->  http://localhost:8081  (gebruiker: admin)

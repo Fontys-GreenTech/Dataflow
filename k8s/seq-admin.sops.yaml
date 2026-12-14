@@ -1,0 +1,23 @@
+apiVersion: v1
+kind: Secret
+metadata:
+    name: seq-admin
+    namespace: default
+type: Opaque
+data:
+    password: ENC[AES256_GCM,data:T3XXk7GyhSQjhWu8w59ZI6dZFExsMkWg,iv:1sQ4OuiQVfi4MGg2zuGuD3bwEfLrV9OiEoSALyCbU+Q=,tag:pXiCHBpkDnaapzM9rrZFgQ==,type:str]
+sops:
+    age:
+        - enc: |
+            -----BEGIN AGE ENCRYPTED FILE-----
+            YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBxZ0Jhcm1zVDV6YnRaTlAr
+            UFpLdkJZKzVzNHN4TSs1ZzNSTUprMnpQMVNZCkRla0E1dG5JSnRkZHVoNm0vQVNN
+            QWd0eGxNNE9sVmp4dUd1TjBnVEQvRzgKLS0tIC9tZEFtbDVtNVdIU0dnQTNRZ01i
+            eWNmL2laT3p1cUlDeTZwSzV0T09Mc0UKbmx/HXnDtzz53U4Qib1dLFhteLJ4izvv
+            ud3uM3BXqrpiJIJM3e12LukagmfSS0tgmg6Gwi0nJ6kqWUb7Wzg13Q==
+            -----END AGE ENCRYPTED FILE-----
+          recipient: age1sg2szzu89mde54yk34lealj8dxgy9p2850dlrflccha92tk27a6qre0s27
+    encrypted_regex: ^(data|stringData)$
+    lastmodified: "2026-12-09T13:00:08Z"
+    mac: ENC[AES256_GCM,data:dxys4+ekUi6VUbgyteNidWrSSMLhMfy9NvIey22r/UT7vmr/yoabnhjz0rHLgo4T6hoNUfDA+0/Wq+e25+4wsbGtkoBT/qVSBasB4QwCiLfBews2xdgRq3WJJM+4JwiAGPtPSBsLaxlaxbaiEq6ZfoSQj4Y6k8m/O/2YiOaRI4o=,iv:ECNKeqR5jOVHgjDQukh15Yz3UVVfzk7PDB3nICTFi0g=,tag:qvfsBBvwlpKECHOrhb7uAQ==,type:str]
+    version: 3.13.3

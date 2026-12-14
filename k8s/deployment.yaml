@@ -31,7 +31,8 @@ spec:
       #   - name: ghcr-pull-secret
       containers:
         - name: dataflow-api
-          image: ghcr.io/fontys-greentech/dataflow-api:latest
+          # Flux image automation werkt de tag hieronder bij (marker niet weghalen).
+          image: ghcr.io/fontys-greentech/dataflow-api:latest # {"$imagepolicy": "flux-system:dataflow-api"}
           ports:
             - containerPort: 8080
           env:
