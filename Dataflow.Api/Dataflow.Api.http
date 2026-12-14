@@ -7,5 +7,15 @@ Accept: application/json
 
 POST {{Api_HostAddress}}/orchestrator
 Accept: application/json
+Content-Type: application/json
+
+{
+    "minLat": 51.52950,
+    "minLong": 4.94785,
+    "maxLat": 51.61785,
+    "maxLong": 5.13545,
+    "from": "2026-06-11",
+    "to": "2026-12-11"
+}
 
 ###
