@@ -1,0 +1,102 @@
+# Seq: ontvangt logs, traces en metrics van dataflow-api via OTLP.
+#
+# Het admin-wachtwoord komt uit Secret 'seq-admin'. De CD-workflow maakt dat aan vanuit
+# het GitHub-secret SEQ_ADMIN_PASS. Handmatig uitrollen? Maak het dan eerst zelf aan (niet in git):
+#   kubectl create secret generic seq-admin --from-literal=password=<sterk-wachtwoord>
+#
+# UI bekijken:
+#   kubectl port-forward services/seq 8081:80   ->  http://localhost:8081  (gebruiker: admin)
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: seq-data
+  namespace: default
+spec:
+  accessModes:
+    - ReadWriteOnce
+  # Azure Disk; Seq hoort op block storage, niet op een (SMB) file share.
+  storageClassName: managed-csi
+  resources:
+    requests:
+      storage: 10Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: seq
+  namespace: default
+  labels:
+    app: seq
+spec:
+  replicas: 1
+  # De disk kan maar aan één pod tegelijk hangen, dus eerst oude pod stoppen.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: seq
+  template:
+    metadata:
+      labels:
+        app: seq
+    spec:
+      containers:
+        - name: seq
+          image: datalust/seq:2025.2
+          ports:
+            - name: ui
+              containerPort: 80
+            - name: ingest
+              containerPort: 5341
+          env:
+            - name: ACCEPT_EULA
+              value: "Y"
+            - name: SEQ_FIRSTRUN_ADMINPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: seq-admin
+                  key: password
+          volumeMounts:
+            - name: data
+              mountPath: /data
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 80
+            initialDelaySeconds: 30
+            periodSeconds: 20
+          resources:
+            limits:
+              cpu: '1'
+              memory: 1Gi
+            requests:
+              cpu: 100m
+              memory: 512Mi
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: seq-data
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: seq
+  namespace: default
+spec:
+  selector:
+    app: seq
+  ports:
+    - name: ui
+      protocol: TCP
+      port: 80
+      targetPort: 80
+    - name: ingest
+      protocol: TCP
+      port: 5341
+      targetPort: 5341
