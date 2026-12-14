@@ -2,7 +2,7 @@
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Options;
 
-namespace Dataflow.ResultStore;
+namespace Dataflow.ResultStore.Waarnemingen;
 
 public class WaarnemingCache
 {
@@ -23,13 +23,13 @@ public class WaarnemingCache
 
     private static string Key(Guid id) => $"entity:{id}";
 
-    public Task SetAsync(Waarneming waarneming, CancellationToken ct = default) =>
+    public Task SetAsync(Waarnemingen.Waarneming waarneming, CancellationToken ct = default) =>
         _cache.SetAsync(Key(waarneming.Id), JsonSerializer.SerializeToUtf8Bytes(waarneming), EntryOptions, ct);
 
-    public async Task<Waarneming?> GetAsync(Guid id, CancellationToken ct = default)
+    public async Task<WaarnemingList?> GetAsync(Guid id, CancellationToken ct = default)
     {
         var bytes = await _cache.GetAsync(Key(id), ct);
-        return bytes is null ? null : JsonSerializer.Deserialize<Waarneming>(bytes);
+        return bytes is null ? null : JsonSerializer.Deserialize<WaarnemingList>(bytes);
     }
 
     public Task RemoveAsync(Guid id, CancellationToken ct = default) =>

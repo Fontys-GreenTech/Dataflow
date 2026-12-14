@@ -1,6 +1,6 @@
-﻿namespace Dataflow.ResultStore;
+﻿namespace Dataflow.ResultStore.Waarnemingen;
 
-public record WaarnemingCacheOptions
+public sealed record WaarnemingCacheOptions
 {
     public required int CleanupIntervalInHours { get; set; }
     public required int ExpirationTimeInHours  { get; set; }
