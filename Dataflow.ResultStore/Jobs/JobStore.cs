@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using System.Threading.Channels;
 
-namespace Dataflow.ResultStore.Job;
+namespace Dataflow.ResultStore.Jobs;
 
 /// <summary>
 /// In-memory store of jobs. Every job stays retrievable through <see cref="GetAll"/> and
@@ -9,23 +9,31 @@ namespace Dataflow.ResultStore.Job;
 /// </summary>
 public class JobStore
 {
-    private readonly ConcurrentDictionary<Guid, Job> _jobs = new();
+    private readonly ConcurrentDictionary<Guid, Jobs.Job> _jobs = new();
     private readonly Channel<Guid> _pending = Channel.CreateUnbounded<Guid>();
 
-    public void Add(Job job)
+    public void Add(Jobs.Job job)
     {
         if (!_jobs.TryAdd(job.Id, job))
             throw new InvalidOperationException($"Job {job.Id} already exists.");
         _pending.Writer.TryWrite(job.Id);
     }
 
-    public Job? Get(Guid id) => _jobs.GetValueOrDefault(id);
+    public Jobs.Job? Get(Guid id) => _jobs.GetValueOrDefault(id);
 
-    public IReadOnlyList<Job> GetAll() =>
+    /// <summary>Records how a job ended. Does nothing if the job was removed in the meantime.</summary>
+    public void Finish(Guid id, JobStatus status)
+    {
+        // Replace rather than mutate, so readers never see a half-updated job
+        if (_jobs.TryGetValue(id, out var job))
+            _jobs.TryUpdate(id, job with { Status = status, CompletedAt = DateTimeOffset.Now }, job);
+    }
+
+    public IReadOnlyList<Jobs.Job> GetAll() =>
         _jobs.Values.OrderBy(job => job.CreatedAt).ToList();
 
     /// <summary>Waits for and returns the next job that has not been handed out yet.</summary>
-    public async Task<Job> GetNextAsync(CancellationToken ct = default)
+    public async Task<Jobs.Job> GetNextAsync(CancellationToken ct = default)
     {
         while (true)
         {

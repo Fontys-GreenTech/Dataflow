@@ -12,4 +12,7 @@ public static partial class WaarnemingHandlerLogger
     [LoggerMessage(Level = LogLevel.Information, Message = "[Job {jobId}] Comparing waarnemingen")]
     public static partial void ComparingWaarnemingen(this ILogger<WaarnemingHandler> logger, Guid jobId);
 
+    [LoggerMessage(Level = LogLevel.Information, Message = "[Job {jobId}] Stored {Count} waarnemingen")]
+    public static partial void StoredWaarnemingen(this ILogger<WaarnemingHandler> logger, Guid jobId, int count);
+
 }
