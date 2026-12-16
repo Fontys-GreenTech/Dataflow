@@ -65,7 +65,7 @@ public sealed class FormattingAgent(
         }
         // The agent doesn't know the internal fields (they're left out of its schema), so stamp them here
         List<Waarneming>? waarnemingen = null;
-        if (JsonNode.Parse(content) is JsonArray items)
+        if (JsonNode.Parse(AgentReply.StripCodeFence(content)) is JsonArray items)
         {
             var createdAt = DateTimeOffset.UtcNow;
             foreach (var item in items.OfType<JsonObject>())

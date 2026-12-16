@@ -5,11 +5,11 @@ namespace Dataflow.Api.RequestModels;
 
 public sealed record GetWaarnemingenRequest
 {
-    public required float MinLat { get; set; }
-    public required float MaxLat { get; set; }
+    public required double MinLat { get; set; }
+    public required double MaxLat { get; set; }
 
-    public required float MinLong { get; set; }
-    public required float MaxLong { get; set; }
+    public required double MinLong { get; set; }
+    public required double MaxLong { get; set; }
 
     public required DateOnly From { get; set; }
     public required DateOnly To { get; set; }

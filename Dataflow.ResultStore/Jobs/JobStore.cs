@@ -1,22 +1,22 @@
 using System.Collections.Concurrent;
-using System.Threading.Channels;
+using Microsoft.Extensions.Options;
 
 namespace Dataflow.ResultStore.Jobs;
 
 /// <summary>
-/// In-memory store of jobs. Every job stays retrievable through <see cref="GetAll"/> and
-/// <see cref="Get"/>; <see cref="GetNextAsync"/> hands out each added job exactly once, in the order it was added.
+/// In-memory store of jobs. A finished job is dropped <see cref="ResultStoreOptions.ExpirationTimeInHours"/>
+/// after it ended, the next time a job is added. Running jobs are never dropped.
 /// </summary>
-public class JobStore
+public class JobStore(IOptions<ResultStoreOptions> options)
 {
     private readonly ConcurrentDictionary<Guid, Jobs.Job> _jobs = new();
-    private readonly Channel<Guid> _pending = Channel.CreateUnbounded<Guid>();
+    private readonly TimeSpan _retention = TimeSpan.FromHours(options.Value.ExpirationTimeInHours);
 
     public void Add(Jobs.Job job)
     {
+        RemoveExpired();
         if (!_jobs.TryAdd(job.Id, job))
             throw new InvalidOperationException($"Job {job.Id} already exists.");
-        _pending.Writer.TryWrite(job.Id);
     }
 
     public Jobs.Job? Get(Guid id) => _jobs.GetValueOrDefault(id);
@@ -32,16 +32,15 @@ public class JobStore
     public IReadOnlyList<Jobs.Job> GetAll() =>
         _jobs.Values.OrderBy(job => job.CreatedAt).ToList();
 
-    /// <summary>Waits for and returns the next job that has not been handed out yet.</summary>
-    public async Task<Jobs.Job> GetNextAsync(CancellationToken ct = default)
+    public bool Remove(Guid id) => _jobs.TryRemove(id, out _);
+
+    private void RemoveExpired()
     {
-        while (true)
+        var cutoff = DateTimeOffset.Now - _retention;
+        foreach (var (id, job) in _jobs)
         {
-            var id = await _pending.Reader.ReadAsync(ct);
-            if (_jobs.TryGetValue(id, out var job))
-                return job; // skip jobs removed before they were picked up
+            if (job.CompletedAt <= cutoff)
+                _jobs.TryRemove(id, out _);
         }
     }
-
-    public bool Remove(Guid id) => _jobs.TryRemove(id, out _);
 }

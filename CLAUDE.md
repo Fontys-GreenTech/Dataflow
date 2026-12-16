@@ -43,7 +43,7 @@ The Development settings also expect an NDFF MCP server on `http://localhost:500
 
 - Agents are **scoped** and keep their own chat history. Do not register them as singletons.
 - Store the result before marking a job `Completed`; the waarnemingen endpoint relies on that order.
-- Jobs live in memory (`JobStore`) and are lost on restart. Results live in a SQLite cache on disk and expire after `ResultStore:ExpirationTimeInHours` without being read. This is why the deployment runs one replica.
+- Jobs live in memory (`JobStore`), are lost on restart, and finished ones are dropped after `ResultStore:ExpirationTimeInHours`. Results live in a SQLite cache on disk and expire after `ResultStore:ExpirationTimeInHours` without being read. This is why the deployment runs one replica.
 - `AddDataflowCore` also registers a Redis `IDistributedCache`, but the SQLite registration that follows it wins.
 - The `Waarneming` `[Description]` and `[JsonPropertyName]` attributes form the schema sent to the agents. Changing them changes the prompts. `Id`, `JobId` and `CreatedAt` are filled in by our code, not by the model.
 - Endpoints return HTTP 200 with `errored: true` in `OrchestratorResponse<T>` for not-found cases.
