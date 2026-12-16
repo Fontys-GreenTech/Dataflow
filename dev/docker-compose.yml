@@ -19,5 +19,20 @@ services:
       timeout: 3s
       retries: 5
 
+  seq:
+    image: datalust/seq:2025.2
+    container_name: seq
+    restart: unless-stopped
+    environment:
+      ACCEPT_EULA: "Y"
+      # Local development only: no login, so the ports are bound to localhost.
+      SEQ_FIRSTRUN_NOAUTHENTICATION: "True"
+    ports:
+      - "127.0.0.1:5341:5341" # ingest (OTLP)
+      - "127.0.0.1:8081:80"   # UI
+    volumes:
+      - seq-data:/data
+
 volumes:
   redis-data:
+  seq-data:

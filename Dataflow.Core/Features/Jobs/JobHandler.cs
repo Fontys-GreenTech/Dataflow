@@ -39,7 +39,7 @@ public class JobHandler(JobStore jobs, IServiceScopeFactory scopeFactory, ILogge
             catch (Exception ex)
             {
                 // Nothing awaits this task, so without this the failure would vanish
-                logger.LogError(ex, "[Job {JobId}] failed", job.Id);
+                logger.JobFailure(job.Id, ex);
                 jobs.Finish(job.Id, JobStatus.Failed);
             }
         });

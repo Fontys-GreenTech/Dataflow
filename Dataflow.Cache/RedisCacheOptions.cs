@@ -1,6 +1,4 @@
-using System;
-
-namespace Dataflow.Core.Options;
+namespace Dataflow.Cache;
 
 public sealed record RedisCacheOptions
 {

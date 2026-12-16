@@ -1,7 +1,4 @@
-using Dataflow.Core.Features.Waarnemingen;
-using Dataflow.ResultStore.Waarnemingen;
-
-namespace Dataflow.Cache.Models;
+namespace Dataflow.Core.Features.Waarnemingen;
 
 public static class CacheKey
 {

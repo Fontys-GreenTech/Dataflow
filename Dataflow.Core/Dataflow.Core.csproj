@@ -18,5 +18,8 @@
       <Compile Update="Features\Waarnemingen\WaarnemingHandlerLogger.cs">
         <DependentUpon>WaarnemingHandler.cs</DependentUpon>
       </Compile>
+      <Compile Update="Features\Jobs\JobHandlerLogger.cs">
+        <DependentUpon>JobHandler.cs</DependentUpon>
+      </Compile>
     </ItemGroup>
 </Project>

@@ -1,5 +1,4 @@
 ﻿using System.Text.Json;
-using Dataflow.Core.Options;
 using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Options;
 
@@ -10,7 +9,7 @@ public class RedisCacheService(IDistributedCache cache, IOptions<RedisCacheOptio
     public T? GetCachedData<T>(string key)
     {
         string? jsonData = cache.GetString(key);
-        if (jsonData == null)
+        if (jsonData is null)
             return default(T);
         return JsonSerializer.Deserialize<T>(jsonData);
     }

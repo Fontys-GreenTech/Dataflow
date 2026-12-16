@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using Dataflow.Cache;
-using Dataflow.Cache.Models;
 using Dataflow.Core.Agents;
 using Dataflow.Core.Options;
 using Dataflow.ResultStore;
@@ -17,7 +16,7 @@ public class WaarnemingHandler(ILogger<WaarnemingHandler> logger, FormattingAgen
     public async Task CollectWaarnemingenAsync(CollectWaarnemingenRequest request, CancellationToken ct)
     {
         MergeResult? cashedData = redisCache.GetCachedData<MergeResult>(CacheKey.ToKey(request));
-        if (cashedData == null)
+        if (cashedData is null)
         {
             logger.CollectingWaarnemingen(request.JobId, request);
             var waarnemingen = await formatting.CollectAsync(request.JobId,

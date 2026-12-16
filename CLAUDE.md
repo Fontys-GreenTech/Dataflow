@@ -10,7 +10,7 @@ dotnet test Dataflow.Core.Tests          # no external services needed
 dotnet test Dataflow.IntegrationTests    # needs Docker (Testcontainers starts Redis)
 dotnet run --project Dataflow.Api
 dotnet format --verify-no-changes        # CI lint job (allowed to fail)
-docker compose -f dev/docker-compose.yml up -d   # local Redis
+docker compose -f dev/docker-compose.yml up -d   # local Redis and Seq (UI on http://localhost:8081)
 ```
 
 Running the API needs an API key per agent, as user secrets on `Dataflow.Api`:
