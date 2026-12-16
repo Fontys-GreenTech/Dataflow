@@ -1,10 +1,9 @@
 using System;
-using System.Diagnostics.CodeAnalysis;
 using System.Net.Http;
+using Dataflow.Cache;
 using Dataflow.Core.Agents;
 using Dataflow.Core.Options;
 using Dataflow.Core.Diagnostics;
-using Dataflow.Core.Features;
 using Dataflow.Core.Features.Jobs;
 using Dataflow.Core.Features.Waarnemingen;
 using Dataflow.ResultStore.ApplicationExtensions;
@@ -14,7 +13,6 @@ using Microsoft.Extensions.Logging;
 using Microsoft.SemanticKernel;
 using Microsoft.SemanticKernel.ChatCompletion;
 using Microsoft.SemanticKernel.Connectors.OpenAI;
-using ModelContextProtocol.Client;
 
 namespace Dataflow.Core.ApplicationExtensions;
 
@@ -25,21 +23,14 @@ public static class ServiceCollectionExtensions
         services.Configure<PromptExecutionOptions>(configuration.GetSection(nameof(PromptExecutionOptions)));
         services.AddSingleton<ITokenUsageMonitor, TokenUsageMonitor>();
 
-        // Caching layer for Core -> Formatting agent
-        services.AddStackExchangeRedisCache(options =>
-        {
-            options.Configuration = configuration.GetConnectionString("Redis");
-            options.InstanceName = "dataflow:";
-        });
-
         services.AddAgents(configuration);
 
-        services.AddDependencies(configuration);
         services.AddDataflowMetrics(configuration);
 
         services.AddScoped<JobHandler>();
         services.AddScoped<WaarnemingHandler>();
 
+        services.AddDependencies(configuration);
         return services;
     }
 
@@ -97,6 +88,7 @@ public static class ServiceCollectionExtensions
     private static IServiceCollection AddDependencies(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddDataflowResultStore(configuration);
+        services.AddDataflowRedisCache(configuration);
         return services;
     }
 }

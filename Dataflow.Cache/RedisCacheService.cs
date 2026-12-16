@@ -1,31 +1,27 @@
 ﻿using System.Text.Json;
+using Dataflow.Core.Options;
 using Microsoft.Extensions.Caching.Distributed;
+using Microsoft.Extensions.Options;
 
 namespace Dataflow.Cache;
 
-public class RedisCacheService
+public class RedisCacheService(IDistributedCache cache, IOptions<RedisCacheOptions> options)
 {
-    private readonly IDistributedCache _cache;
-    public RedisCacheService(IDistributedCache cache)
-    {
-        _cache = cache;
-    }
-
     public T? GetCachedData<T>(string key)
     {
-        string? jsonData = _cache.GetString(key);
+        string? jsonData = cache.GetString(key);
         if (jsonData == null)
             return default(T);
         return JsonSerializer.Deserialize<T>(jsonData);
     }
 
-    public void SetCachedData<T>(string key, T data, TimeSpan cacheDuration)
+    public void SetCachedData<T>(string key, T data)
     {
-        var options = new DistributedCacheEntryOptions
+        var cacheEntryOptions = new DistributedCacheEntryOptions
         {
-            AbsoluteExpirationRelativeToNow = cacheDuration
+            AbsoluteExpirationRelativeToNow = new TimeSpan(options.Value.CacheDurationInHours, 0, 0)
         };
         var jsonData = JsonSerializer.Serialize(data);
-        _cache.SetString(key, jsonData, options);
+        cache.SetString(key, jsonData, cacheEntryOptions);
     }
 }
