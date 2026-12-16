@@ -79,10 +79,10 @@ public sealed class McpToolProvider(
     {
         foreach (var name in names)
         {
-            if (_plugins.TryGetValue(name, out var plugin))
-                yield return plugin;
-            else
-                logger.LogWarning("MCP server '{Server}' requested by an agent is not available", name);
+            // An agent without its tools can make up data, so fail instead of running without them
+            if (!_plugins.TryGetValue(name, out var plugin))
+                throw new InvalidOperationException($"MCP server '{name}' requested by an agent is not available.");
+            yield return plugin;
         }
     }
 

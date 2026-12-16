@@ -20,7 +20,7 @@ dotnet user-secrets set "AgentOptions:Agents:Formatting:ApiKey" "<key>" --projec
 dotnet user-secrets set "AgentOptions:Agents:Comparison:ApiKey" "<key>" --project Dataflow.Api
 ```
 
-The Development settings also expect an NDFF MCP server on `http://localhost:5000/mcp` and Seq on `http://localhost:5341`. A failing MCP server is logged and skipped, so the agent then runs without its tools.
+The Development settings also expect an NDFF MCP server on `http://localhost:5000/mcp` and Seq on `http://localhost:5341`. If an MCP server fails to connect at startup, the app still starts, but jobs for an agent that uses it fail until the app is restarted.
 
 `--generate-telemetry` and `--generate-load` start the test generators for monitoring.
 
