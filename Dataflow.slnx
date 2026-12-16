@@ -8,6 +8,7 @@
     <File Path="README.md" />
   </Folder>
   <Project Path="Dataflow.Api/Dataflow.Api.csproj" />
+  <Project Path="Dataflow.Cache/Dataflow.Cache.csproj" />
   <Project Path="Dataflow.Core.Tests/Dataflow.Core.Tests.csproj" />
   <Project Path="Dataflow.Core/Dataflow.Core.csproj" />
   <Project Path="Dataflow.IntegrationTests/Dataflow.IntegrationTests.csproj" />
