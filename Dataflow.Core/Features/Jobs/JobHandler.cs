@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Dataflow.Core.Features.Waarnemingen;
-using Dataflow.ResultStore.Job;
+using Dataflow.ResultStore.Jobs;
 using Dataflow.ResultStore.Waarnemingen;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -34,11 +34,13 @@ public class JobHandler(JobStore jobs, IServiceScopeFactory scopeFactory, ILogge
                 await using var scope = scopeFactory.CreateAsyncScope();
                 var waarnemingHandler = scope.ServiceProvider.GetRequiredService<WaarnemingHandler>();
                 await waarnemingHandler.CollectWaarnemingenAsync(collectRequest, CancellationToken.None);
+                jobs.Finish(job.Id, JobStatus.Completed);
             }
             catch (Exception ex)
             {
                 // Nothing awaits this task, so without this the failure would vanish
                 logger.LogError(ex, "[Job {JobId}] failed", job.Id);
+                jobs.Finish(job.Id, JobStatus.Failed);
             }
         });
 
