@@ -5,6 +5,7 @@
         <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
     </ItemGroup>
     <ItemGroup>
+        <ProjectReference Include="..\Dataflow.Cache\Dataflow.Cache.csproj" />
         <ProjectReference Include="..\Dataflow.ResultStore\Dataflow.ResultStore.csproj" />
     </ItemGroup>
     <ItemGroup>
