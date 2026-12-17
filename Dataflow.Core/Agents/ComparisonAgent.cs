@@ -24,7 +24,7 @@ public sealed class ComparisonAgent(
     [FromKeyedServices(AgentNames.Comparison)] IChatCompletionService chat,
     [FromKeyedServices(AgentNames.Comparison)] AgentModelOptions agentOptions,
     IOptions<PromptExecutionOptions> options,
-    ITokenUsageMonitor tokenUsageMonitor)
+    DataflowMetrics metrics)
 {
     private static readonly Lazy<string> Prompt = new(() =>
         PromptLoader.Load("ComparisonAgent.md")
@@ -49,9 +49,8 @@ public sealed class ComparisonAgent(
 
         if (result.InnerContent is OpenAI.Chat.ChatCompletion innerContent)
         {
-            tokenUsageMonitor.InputTokens = innerContent.Usage.InputTokenCount;
-            tokenUsageMonitor.OutputTokens = innerContent.Usage.OutputTokenCount;
-            tokenUsageMonitor.TotalTokens = innerContent.Usage.TotalTokenCount;
+            metrics.RecordTokenUsage(agentOptions.ModelId, AgentNames.Comparison, AgentNames.Workflow,
+                innerContent.Usage.InputTokenCount, innerContent.Usage.OutputTokenCount);
         }
 
         var content = result.Content;
