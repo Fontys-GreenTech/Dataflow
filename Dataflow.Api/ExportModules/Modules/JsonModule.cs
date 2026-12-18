@@ -20,7 +20,7 @@ public class JsonModule : IExportModule
     public string InternalName => "json";
     public string ContentType => "application/json";
 
-    public byte[] Export(List<Waarneming> waarnemingen)
+    public byte[] Export(IReadOnlyList<Waarneming> waarnemingen)
     {
         ArgumentNullException.ThrowIfNull(waarnemingen);
 
