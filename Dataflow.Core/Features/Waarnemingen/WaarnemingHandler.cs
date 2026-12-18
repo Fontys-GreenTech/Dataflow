@@ -29,7 +29,7 @@ public class WaarnemingHandler(ILogger<WaarnemingHandler> logger, FormattingAgen
             var comparisons = await comparison.CompareAsync(request.JobId, waarnemingen, ct);
 
             await store.SetAsync(request.JobId, comparisons, ct);
-            redisCache.SetCachedData(CacheKey.ToKey(request), cashedData);
+            redisCache.SetCachedData(CacheKey.ToKey(request), comparisons);
             logger.StoredWaarnemingen(request.JobId, comparisons.Waarnemingen.Count);
         }
         else
