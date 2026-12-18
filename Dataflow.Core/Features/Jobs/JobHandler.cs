@@ -2,7 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using Dataflow.Core.Features.Waarnemingen;
-using Dataflow.ResultStore.Job;
+using Dataflow.ResultStore.Jobs;
 using Dataflow.ResultStore.Waarnemingen;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -11,18 +11,17 @@ namespace Dataflow.Core.Features.Jobs;
 
 public class JobHandler(JobStore jobs, IServiceScopeFactory scopeFactory, ILogger<JobHandler> logger)
 {
-    public Job CreateJob()
+    public Job CreateJob(Coordinaten min, Coordinaten max, DateOnly from, DateOnly to)
     {
         var job = Job.New();
         jobs.Add(job);
 
         var collectRequest = new CollectWaarnemingenRequest
         {
-            // TODO: From request
-            MinCoord = new Coordinaten { Lengtegraad = 4.94785, Breedtegraad = 51.52950 },
-            MaxCoord = new Coordinaten { Lengtegraad = 5.13545, Breedtegraad = 51.61785 },
-            DateFrom = new DateOnly(2026, 6, 11),
-            DateTo = new DateOnly(2026, 12, 11),
+            MinCoord = min,
+            MaxCoord = max,
+            DateFrom = from,
+            DateTo = to,
             JobId = job.Id
         };
 
@@ -35,11 +34,13 @@ public class JobHandler(JobStore jobs, IServiceScopeFactory scopeFactory, ILogge
                 await using var scope = scopeFactory.CreateAsyncScope();
                 var waarnemingHandler = scope.ServiceProvider.GetRequiredService<WaarnemingHandler>();
                 await waarnemingHandler.CollectWaarnemingenAsync(collectRequest, CancellationToken.None);
+                jobs.Finish(job.Id, JobStatus.Completed);
             }
             catch (Exception ex)
             {
                 // Nothing awaits this task, so without this the failure would vanish
-                logger.LogError(ex, "[Job {JobId}] failed", job.Id);
+                logger.JobFailure(job.Id, ex);
+                jobs.Finish(job.Id, JobStatus.Failed);
             }
         });
 

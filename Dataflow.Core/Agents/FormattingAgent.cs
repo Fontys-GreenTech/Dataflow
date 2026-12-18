@@ -27,9 +27,11 @@ public sealed class FormattingAgent(
     IOptions<PromptExecutionOptions> options,
     ITokenUsageMonitor tokenUsageMonitor)
 {
-    private readonly ChatHistory _history = new(
-            PromptLoader.Load("FormattingAgent.md")
-            .Replace("{{JSON_SCHEMA}}", WaarnemingSchema.Json));
+    private static readonly Lazy<string> Prompt = new(() =>
+        PromptLoader.Load("FormattingAgent.md")
+        .Replace("{{JSON_SCHEMA}}", WaarnemingSchema.Json));
+
+    private readonly ChatHistory _history = new(Prompt.Value);
     private readonly OpenAIPromptExecutionSettings _settings = new()
     {
         FunctionChoiceBehavior = FunctionChoiceBehavior.Auto(),
@@ -63,7 +65,7 @@ public sealed class FormattingAgent(
         }
         // The agent doesn't know the internal fields (they're left out of its schema), so stamp them here
         List<Waarneming>? waarnemingen = null;
-        if (JsonNode.Parse(content) is JsonArray items)
+        if (JsonNode.Parse(AgentReply.StripCodeFence(content)) is JsonArray items)
         {
             var createdAt = DateTimeOffset.UtcNow;
             foreach (var item in items.OfType<JsonObject>())

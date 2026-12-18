@@ -1,11 +1,26 @@
 @Api_HostAddress = http://localhost:5126
 
-GET {{Api_HostAddress}}/orchestrator/6d4ae976-ae77-4177-b22f-af39fb4ceefd
+GET {{Api_HostAddress}}/orchestrator/a5727cbf-f575-4f5e-897d-3d30c22d9275
+Accept: application/json
+
+###
+
+GET {{Api_HostAddress}}/orchestrator/a5727cbf-f575-4f5e-897d-3d30c22d9275/waarnemingen
 Accept: application/json
 
 ###
 
 POST {{Api_HostAddress}}/orchestrator
 Accept: application/json
+Content-Type: application/json
+
+{
+    "minLat": 51.52950,
+    "minLong": 4.94785,
+    "maxLat": 51.61785,
+    "maxLong": 5.13545,
+    "from": "2026-06-11",
+    "to": "2026-12-11"
+}
 
 ###

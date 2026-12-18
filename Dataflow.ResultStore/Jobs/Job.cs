@@ -1,7 +1,7 @@
 using System.ComponentModel;
 using Dataflow.ResultStore.Serialization;
 
-namespace Dataflow.ResultStore.Job;
+namespace Dataflow.ResultStore.Jobs;
 
 [Description("Een job.")]
 public sealed record Job : IJsonSerializable<Job>
@@ -11,7 +11,10 @@ public sealed record Job : IJsonSerializable<Job>
 
     public required Guid Id { get; init; }
     public required DateTimeOffset CreatedAt { get; init; }
-    public DateTimeOffset? CompletedAt { get; set; }
+    public JobStatus Status { get; init; } = JobStatus.Running;
+
+    /// <summary>When the job ended, successfully or not. Null while it is running.</summary>
+    public DateTimeOffset? CompletedAt { get; init; }
 
     public static Job New()
     {

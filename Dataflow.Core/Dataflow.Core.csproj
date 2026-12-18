@@ -1,10 +1,10 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
     <ItemGroup>
-        <PackageReference Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="10.0.15" />
         <PackageReference Include="Microsoft.SemanticKernel.Connectors.OpenAI" Version="1.82.0" />
         <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.4.0" />
     </ItemGroup>
     <ItemGroup>
+        <ProjectReference Include="..\Dataflow.Cache\Dataflow.Cache.csproj" />
         <ProjectReference Include="..\Dataflow.ResultStore\Dataflow.ResultStore.csproj" />
     </ItemGroup>
     <ItemGroup>
@@ -17,6 +17,9 @@
     <ItemGroup>
       <Compile Update="Features\Waarnemingen\WaarnemingHandlerLogger.cs">
         <DependentUpon>WaarnemingHandler.cs</DependentUpon>
+      </Compile>
+      <Compile Update="Features\Jobs\JobHandlerLogger.cs">
+        <DependentUpon>JobHandler.cs</DependentUpon>
       </Compile>
     </ItemGroup>
 </Project>

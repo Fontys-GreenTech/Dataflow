@@ -26,9 +26,11 @@ public sealed class ComparisonAgent(
     IOptions<PromptExecutionOptions> options,
     ITokenUsageMonitor tokenUsageMonitor)
 {
-    private readonly ChatHistory _history = new(
+    private static readonly Lazy<string> Prompt = new(() =>
         PromptLoader.Load("ComparisonAgent.md")
         .Replace("{{JSON_SCHEMA}}", WaarnemingSchema.Json));
+
+    private readonly ChatHistory _history = new(Prompt.Value);
     private readonly OpenAIPromptExecutionSettings _settings = new()
     {
         FunctionChoiceBehavior = FunctionChoiceBehavior.Auto(),
@@ -37,6 +39,9 @@ public sealed class ComparisonAgent(
 
     public async Task<MergeResult> CompareAsync(Guid jobId, IReadOnlyCollection<Waarneming> waarnemingen, CancellationToken ct = default)
     {
+        if (waarnemingen.Count == 0)
+            return new MergeResult { Waarnemingen = [], Samenvoegingen = [] };
+
         var waarnemingenJson = JsonSerializer.Serialize(waarnemingen);
         _history.AddUserMessage(waarnemingenJson);
 
@@ -56,7 +61,7 @@ public sealed class ComparisonAgent(
         }
         // The prompt asks for one object: { "Waarnemingen": [...], "Samenvoegingen": [...] }
         MergeResult? mergeResult = null;
-        if (JsonNode.Parse(content) is JsonObject root)
+        if (JsonNode.Parse(AgentReply.StripCodeFence(content)) is JsonObject root)
         {
             // The internal fields aren't in the agent's schema: keep an Id the agent passed through, else stamp new ones
             var createdAt = DateTimeOffset.UtcNow;

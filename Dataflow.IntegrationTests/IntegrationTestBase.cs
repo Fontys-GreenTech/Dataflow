@@ -9,14 +9,14 @@ internal abstract class IntegrationTestBase
 {
     protected IntegrationWebApplicationFactory<Program> Factory { get; private set; } = null!;
     protected HttpClient Client { get; private set; } = null!;
-    protected WaarnemingCache WaarnemingCache { get; private set; } = null!;
+    protected WaarnemingResultStore WaarnemingResultStore { get; private set; } = null!;
 
     [SetUp]
     public void SetUp()
     {
         Factory = new IntegrationWebApplicationFactory<Program>();
         Client = Factory.CreateClient();
-        WaarnemingCache = Factory.Services.GetRequiredService<WaarnemingCache>();
+        WaarnemingResultStore = Factory.Services.GetRequiredService<WaarnemingResultStore>();
     }
 
     [TearDown]

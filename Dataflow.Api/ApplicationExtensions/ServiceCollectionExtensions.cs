@@ -1,8 +1,10 @@
 ﻿using System.Linq;
 using Dataflow.Api.ExportModules;
 using Dataflow.Core.ApplicationExtensions;
+using FluentValidation;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using SharpGrip.FluentValidation.AutoValidation.Mvc.Extensions;
 
 namespace Dataflow.Api.ApplicationExtensions;
 
@@ -16,6 +18,10 @@ public static class ServiceCollectionExtensions
 
         services.AddExportModules(configuration);
         services.AddDependencies(configuration);
+
+        services.AddValidatorsFromAssemblyContaining<Program>(ServiceLifetime.Transient, includeInternalTypes: true);
+        services.AddFluentValidationAutoValidation();
+
         return services;
     }
 

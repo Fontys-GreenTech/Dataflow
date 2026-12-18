@@ -1,14 +1,12 @@
 using System;
-using Dataflow.ResultStore;
-using Dataflow.ResultStore.Job;
 using Dataflow.ResultStore.Serialization;
 
 namespace Dataflow.Api.ResponseModels;
 
-public class OrchestratorResponse : IJsonSerializable<OrchestratorResponse>
+public class OrchestratorResponse<T> : IJsonSerializable<OrchestratorResponse<T>> where T : class
 {
 
-    public OrchestratorResponse(string jobId, bool errored, string message, Job? data = null)
+    public OrchestratorResponse(string jobId, bool errored, string message, T? data = null)
     {
         JobId = jobId;
         Errored = errored;
@@ -20,21 +18,21 @@ public class OrchestratorResponse : IJsonSerializable<OrchestratorResponse>
     public bool Errored { get; init; }
     public string Message { get; init; }
 
-    public Job? Data { get; init; }
+    public T? Data { get; init; }
 
-    public static OrchestratorResponse Error(Guid jobId, string message)
+    public static OrchestratorResponse<T> Error(Guid jobId, string message)
     {
-        return new OrchestratorResponse(jobId.ToString(), true, message);
+        return new OrchestratorResponse<T>(jobId.ToString(), true, message);
     }
 
-    public static OrchestratorResponse GetOk(Guid jobId, string message, Job data)
+    public static OrchestratorResponse<T> GetOk(Guid jobId, string message, T data)
     {
-        return new OrchestratorResponse(jobId.ToString(), false, message, data);
+        return new OrchestratorResponse<T>(jobId.ToString(), false, message, data);
     }
 
-    public static OrchestratorResponse CreateOk(Guid jobId, string message)
+    public static OrchestratorResponse<T> CreateOk(Guid jobId, string message)
     {
-        return new OrchestratorResponse(jobId.ToString(), false, message);
+        return new OrchestratorResponse<T>(jobId.ToString(), false, message);
     }
 
 }
