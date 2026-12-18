@@ -21,7 +21,6 @@ public static class ServiceCollectionExtensions
     public static IServiceCollection AddDataflowCore(this IServiceCollection services, IConfiguration configuration)
     {
         services.Configure<PromptExecutionOptions>(configuration.GetSection(nameof(PromptExecutionOptions)));
-        services.AddSingleton<ITokenUsageMonitor, TokenUsageMonitor>();
 
         services.AddAgents(configuration);
 
@@ -79,6 +78,8 @@ public static class ServiceCollectionExtensions
         {
             var kernel = new Kernel(sp);
             kernel.Plugins.AddRange(sp.GetRequiredService<McpToolProvider>().GetPlugins(cfg.McpServers));
+            kernel.AutoFunctionInvocationFilters.Add(
+                new TokenUsageFilter(sp.GetRequiredService<DataflowMetrics>(), name, cfg.ModelId, AgentNames.Workflow));
             return kernel;
         });
 

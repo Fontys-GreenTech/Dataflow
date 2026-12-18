@@ -25,7 +25,7 @@ public sealed class FormattingAgent(
     [FromKeyedServices(AgentNames.Formatting)] IChatCompletionService chat,
     [FromKeyedServices(AgentNames.Formatting)] AgentModelOptions agentOptions,
     IOptions<PromptExecutionOptions> options,
-    ITokenUsageMonitor tokenUsageMonitor)
+    DataflowMetrics metrics)
 {
     private static readonly Lazy<string> Prompt = new(() =>
         PromptLoader.Load("FormattingAgent.md")
@@ -53,9 +53,8 @@ public sealed class FormattingAgent(
 
         if (result.InnerContent is OpenAI.Chat.ChatCompletion innerContent)
         {
-            tokenUsageMonitor.InputTokens = innerContent.Usage.InputTokenCount;
-            tokenUsageMonitor.OutputTokens = innerContent.Usage.OutputTokenCount;
-            tokenUsageMonitor.TotalTokens = innerContent.Usage.TotalTokenCount;
+            metrics.RecordTokenUsage(agentOptions.ModelId, AgentNames.Formatting, AgentNames.Workflow,
+                innerContent.Usage.InputTokenCount, innerContent.Usage.OutputTokenCount);
         }
 
         var content = result.Content;

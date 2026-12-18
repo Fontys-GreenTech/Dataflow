@@ -40,7 +40,7 @@ spec:
     spec:
       containers:
         - name: seq
-          image: datalust/seq:2025.2
+          image: datalust/seq:2026.2
           ports:
             - name: ui
               containerPort: 80

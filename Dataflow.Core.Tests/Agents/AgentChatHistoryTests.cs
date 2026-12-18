@@ -99,7 +99,8 @@ internal sealed class AgentChatHistoryTests
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddOptions();
-        services.AddSingleton(Substitute.For<ITokenUsageMonitor>());
+        services.AddMetrics();
+        services.AddSingleton<DataflowMetrics>();
         services.AddAgents(new ConfigurationBuilder().AddInMemoryCollection(settings).Build());
         services.AddKeyedSingleton(agentName, chat); // registered last, so it wins over the OpenAI client
 
