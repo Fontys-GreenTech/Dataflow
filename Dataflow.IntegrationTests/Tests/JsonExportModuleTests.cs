@@ -1,4 +1,5 @@
 using System;
+using System.Net;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Dataflow.ResultStore;
@@ -9,43 +10,59 @@ namespace Dataflow.IntegrationTests.Tests;
 internal sealed class JsonExportModuleTests : IntegrationTestBase
 {
     [Test]
-    public async Task ExportTest()
+    public async Task ExportReturnsStoredWaarnemingenAsJson()
     {
-        var response = await Client.GetAsync(new Uri($"/Export/1?type=json", UriKind.Relative));
+        Guid jobId = Guid.NewGuid();
+        await WaarnemingResultStore.SetAsync(jobId, new MergeResult { Waarnemingen = [CreateWaarneming(Guid.NewGuid(), jobId)], Samenvoegingen = [] });
 
-        // Assert
+        var response = await Client.GetAsync(new Uri($"/Export/{jobId}?type=json", UriKind.Relative));
+
         response.EnsureSuccessStatusCode();
         response.Content.Headers.ContentType?.MediaType.ShouldBe("application/json");
 
         byte[] content = await response.Content.ReadAsByteArrayAsync();
-        content.Length.ShouldBeGreaterThan(0);
-
-        // Verify the content is valid JSON
         using JsonDocument document = Should.NotThrow(() => JsonDocument.Parse(content));
         JsonElement root = document.RootElement;
         root.ValueKind.ShouldBe(JsonValueKind.Array);
-        root.GetArrayLength().ShouldBeGreaterThan(0);
+        root.GetArrayLength().ShouldBe(1);
 
-        // Verify the expected fields exist on every item in the array
-        string[] expectedFields =
+        string[] expectedFields = ["Bron", "Naam soort", "Telonderwerp", "Laatst gewijzigd"];
+        foreach (string field in expectedFields)
         {
-            "Bron",
-            "Naam soort",
-            "Telonderwerp",
-            "Laatst gewijzigd"
-        };
-        int index = 0;
-        foreach (JsonElement item in root.EnumerateArray())
-        {
-            item.ValueKind.ShouldBe(JsonValueKind.Object, $"Item {index} is not a JSON object");
-
-            foreach (string field in expectedFields)
-            {
-                item.TryGetProperty(field, out _)
-                    .ShouldBeTrue($"Item {index}: expected JSON property '{field}' was not found");
-            }
-
-            index++;
+            root[0].TryGetProperty(field, out _).ShouldBeTrue($"expected JSON property '{field}' was not found");
         }
+    }
+
+    [Test]
+    public async Task ExportReturnsNotFoundForUnknownJob()
+    {
+        var response = await Client.GetAsync(new Uri($"/Export/{Guid.NewGuid()}?type=json", UriKind.Relative));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Test]
+    public async Task ExportReturnsNotFoundForUnknownModule()
+    {
+        var response = await Client.GetAsync(new Uri($"/Export/{Guid.NewGuid()}?type=nope", UriKind.Relative));
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+    }
+
+    [Test]
+    public async Task ModulesListsJsonModule()
+    {
+        var response = await Client.GetAsync(new Uri("/Modules", UriKind.Relative));
+
+        response.EnsureSuccessStatusCode();
+        using var document = JsonDocument.Parse(await response.Content.ReadAsStringAsync());
+        document.RootElement.ValueKind.ShouldBe(JsonValueKind.Array);
+        bool found = false;
+        foreach (JsonElement module in document.RootElement.EnumerateArray())
+        {
+            if (module.GetProperty("internalName").GetString() == "json")
+                found = true;
+        }
+        found.ShouldBeTrue();
     }
 }
